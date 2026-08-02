@@ -1,30 +1,46 @@
 ---
-title: "API overview"
-description: "Explore MaxAPI endpoints and request conventions."
+title: "API catalog"
+description: "Browse MaxAPI endpoints by capability and learn how to read endpoint pages."
+mode: "wide"
 ---
 
-The MaxAPI reference is generated from an OpenAPI document. Each endpoint page includes parameters, response schemas, code examples, and an interactive playground.
+The API reference is generated from OpenAPI. Each endpoint page presents the full URL, authentication, request parameters, code samples, and success or error responses in one flow.
 
-## Basics
+<CardGroup cols={2}>
+  <Card title="Text & embeddings" icon="messages" href="/en/api-reference/text">Chat, completions, and embeddings.</Card>
+  <Card title="Image generation" icon="image" href="/en/api-reference/images">Generate, edit, and process images.</Card>
+  <Card title="Video generation" icon="video" href="/en/api-reference/video">Create videos and inspect asynchronous jobs.</Card>
+  <Card title="Audio & music" icon="waveform" href="/en/api-reference/audio-music">Speech, transcription, sound effects, and music.</Card>
+  <Card title="Tools & presentations" icon="wrench" href="/en/api-reference/tools">Presentation, file, and image utilities.</Card>
+  <Card title="Choose an API format" icon="shuffle" href="/en/guides/choose-api">Compare compatible and provider-native APIs.</Card>
+</CardGroup>
+
+## Base settings
 
 | Item | Value |
 | --- | --- |
-| Base URL | `https://api.maxapi.ai` |
+| API base URL | `https://api.maxapi.ai` |
 | Default authentication | `Authorization: Bearer YOUR_API_KEY` |
 | Common content types | `application/json`, `multipart/form-data` |
+| Code samples | cURL, Python, JavaScript, Go, Java |
 
-## API categories
+## Read an endpoint page
 
-- **OpenAI-compatible APIs** cover chat, completions, images, embeddings, and audio.
-- **Image APIs** include Midjourney, Stability AI, Ideogram, and other providers.
-- **Video APIs** include Google Veo, Alibaba Wan, ByteDance Seedance, Vidu, MiniMax, OpenAI Sora, and Luma.
-- **Music APIs** include Suno music generation, lyrics, uploads, and task queries.
-- **Provider-native APIs** preserve provider-specific paths and parameter formats.
+<Steps>
+  <Step title="Confirm the method and full URL">The endpoint header displays the HTTP method and complete request URL.</Step>
+  <Step title="Fill in request parameters">Headers, path parameters, query parameters, and body fields are separated and marked with types and required status.</Step>
+  <Step title="Choose a code language">The playground generates code from the current values. Replace API keys, model IDs, and resource URLs before use.</Step>
+  <Step title="Review the response">Responses are grouped by status and media type, including binary image, audio, video, and event-stream bodies.</Step>
+</Steps>
 
-<Note>
-  A single endpoint may support multiple models. Use the MaxAPI model list for current model IDs, pricing, and availability.
-</Note>
+<Warning>
+  Use the playground for development checks only. Call the API from your server in production, and never expose an API key in browser code, a mobile application, or a public repository.
+</Warning>
 
-## API playground
+## Synchronous and asynchronous APIs
 
-Use an endpoint page to enter parameters and generate a request example. Call MaxAPI from your server in production so your API key is never exposed in a browser.
+- Synchronous endpoints return text, JSON, or binary content in the current response.
+- Asynchronous endpoints return `id`, `task_id`, or `taskId`, then require a status endpoint from the same API family.
+- Providers use different task fields and status values. Follow the selected endpoint contract.
+
+Read [Async tasks](/en/guides/async-tasks) for polling, timeouts, and result downloads.

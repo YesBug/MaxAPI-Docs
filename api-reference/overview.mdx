@@ -1,30 +1,54 @@
 ---
-title: "API 接口概览"
-description: "浏览 MaxAPI 的接口规范和调用约定。"
+title: "API 目录"
+description: "按能力浏览 MaxAPI 接口，并了解接口页的阅读方式。"
+mode: "wide"
 ---
 
-MaxAPI 的接口参考由 OpenAPI 定义自动生成，包含请求参数、响应结构和交互式调试工具。
+接口参考由 OpenAPI 规范生成。每个接口页依次展示完整 URL、认证方式、请求参数、代码示例和成功或失败响应。
+
+<CardGroup cols={2}>
+  <Card title="文本与向量" icon="messages" href="/api-reference/text">聊天补全、文本补全和嵌入。</Card>
+  <Card title="图像生成与处理" icon="image" href="/api-reference/images">生成、编辑和处理图片。</Card>
+  <Card title="视频生成" icon="video" href="/api-reference/video">创建视频并查询异步任务。</Card>
+  <Card title="音频与音乐" icon="waveform" href="/api-reference/audio-music">语音、转录、音效和音乐。</Card>
+  <Card title="工具与 PPT" icon="wrench" href="/api-reference/tools">PPT、文件和图片处理工具。</Card>
+  <Card title="选择接口格式" icon="shuffle" href="/guides/choose-api">比较兼容格式与厂商原生格式。</Card>
+</CardGroup>
 
 ## 基础信息
 
 | 项目 | 值 |
 | --- | --- |
-| Base URL | `https://api.maxapi.ai` |
+| API 地址 | `https://api.maxapi.ai` |
 | 默认认证 | `Authorization: Bearer YOUR_API_KEY` |
 | 常用内容类型 | `application/json`、`multipart/form-data` |
+| 代码示例 | cURL、Python、JavaScript、Go、Java |
 
-## 接口分类
+## 如何阅读接口页
 
-- **OpenAI 兼容接口**：聊天补全、文本补全、图像、嵌入和音频。
-- **图像接口**：Flux、Stable Diffusion、Midjourney 和其他绘图模型。
-- **视频接口**：Veo、Wan、Seedance、Vidu、Hailuo、Sora 和 Luma。
-- **音乐接口**：Suno 音乐生成、歌词和任务查询。
-- **厂商原生接口**：保留特定供应商的路径和参数格式。
+<Steps>
+  <Step title="确认方法和完整 URL">
+    页面标题下方会显示 `GET`、`POST` 等方法和完整请求地址。
+  </Step>
+  <Step title="填写请求参数">
+    参数区按 Header、Path、Query 和 Body 分类，并标记必填字段、类型和示例值。
+  </Step>
+  <Step title="选择代码语言">
+    调试区会根据当前参数生成请求代码。复制前请替换 API Key、模型 ID 和资源地址。
+  </Step>
+  <Step title="核对响应结构">
+    响应区会按状态码和内容类型展示字段。二进制图片、音频、视频和事件流会显示对应媒体类型。
+  </Step>
+</Steps>
 
-<Note>
-  同一路径可能服务于多个模型。具体支持的模型 ID、价格和可用状态请以 MaxAPI 控制台为准。
-</Note>
+<Warning>
+  在线调试仅用于开发验证。生产环境应从服务端调用 API，不要把 API Key 写入浏览器代码、移动应用或公开仓库。
+</Warning>
 
-## 使用 API Playground
+## 同步与异步接口
 
-在接口页面填写参数后即可生成请求示例。生产环境请从服务端调用 API，不要在浏览器中暴露 API Key。
+- 同步接口会在当前响应中直接返回文本、JSON 或二进制内容。
+- 异步接口会先返回 `id`、`task_id` 或 `taskId`，再通过同一接口族的查询接口获取结果。
+- 不同厂商的任务字段和状态值不完全相同。请以对应接口页为准。
+
+需要实现轮询、超时和结果下载时，请阅读[异步任务](/guides/async-tasks)。

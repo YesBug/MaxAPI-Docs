@@ -20,22 +20,59 @@ Video, music, and some image models use asynchronous tasks. The create endpoint 
 ## Recommended polling strategy
 
 ```javascript
-const terminalStates = new Set(["succeeded", "success", "completed", "failed", "cancelled"]);
-let delay = 2000;
+const successStates = new Set(["succeeded", "success", "completed"]);
+const failureStates = new Set(["failed", "failure", "cancelled", "canceled"]);
+const retryableStatuses = new Set([429, 502, 503, 504]);
 
-while (true) {
-  const response = await fetch("TASK_QUERY_URL", {
-    headers: { Authorization: `Bearer ${process.env.MAXAPI_API_KEY}` },
-  });
-  const task = await response.json();
+async function pollTask(taskUrl, timeoutMs = 5 * 60 * 1000) {
+  const deadline = Date.now() + timeoutMs;
+  let delay = 2000;
 
-  if (terminalStates.has(String(task.status).toLowerCase())) return task;
+  while (Date.now() < deadline) {
+    const response = await fetch(taskUrl, {
+      headers: { Authorization: `Bearer ${process.env.MAXAPI_API_KEY}` },
+    });
 
-  await new Promise((resolve) => setTimeout(resolve, delay));
-  delay = Math.min(delay * 1.5, 10000);
+    if (!response.ok && !retryableStatuses.has(response.status)) {
+      throw new Error(`Task query failed with HTTP ${response.status}`);
+    }
+
+    if (response.ok) {
+      const task = await response.json();
+      const status = String(task.status).toLowerCase();
+
+      if (successStates.has(status)) return task;
+      if (failureStates.has(status)) {
+        throw new Error(task.fail_reason || `Task ended with status: ${status}`);
+      }
+    }
+
+    const jitter = Math.floor(Math.random() * 500);
+    await new Promise((resolve) => setTimeout(resolve, delay + jitter));
+    delay = Math.min(Math.round(delay * 1.5), 10000);
+  }
+
+  throw new Error("Task polling timed out");
 }
 ```
 
 <Warning>
   Status fields and values differ between providers. Follow the schema for the create and query endpoints instead of sharing unadapted status logic across models.
 </Warning>
+
+## Production checklist
+
+- Set a maximum polling duration.
+- Retry `429`, `502`, `503`, and `504` responses with exponential backoff and jitter.
+- Retry only the query request. Confirm idempotency before retrying a create request.
+- Store the task ID, model ID, and creation time so an interrupted worker can resume.
+- Download generated assets promptly instead of treating temporary URLs as permanent storage.
+
+## Troubleshoot task failures
+
+| Symptom | Action |
+| --- | --- |
+| Query returns `404` | Confirm that the task ID and query endpoint belong to the same API family |
+| Status does not change | Poll less often and check the endpoint page for queue states |
+| Task fails | Log the failure reason, request ID, model ID, and task ID, but never the API key |
+| Result URL expired | Query the task again and copy new results to permanent storage promptly |

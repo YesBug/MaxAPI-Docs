@@ -28,7 +28,7 @@ const vendors = [
 const groups = new Map(vendors.map(([name]) => [name, []]));
 groups.set("其他与兼容接口", []);
 
-function classify(method, route, operation) {
+function classifyProvider(method, route, operation) {
   // Explicit vendor namespaces take precedence over names mentioned in
   // descriptions or examples (for example, SD docs may link to Google Drive).
   const namespaceRules = [
@@ -61,12 +61,69 @@ function classify(method, route, operation) {
   return "其他与兼容接口";
 }
 
+const capabilities = [
+  { id: "text", cn: "文本与向量", en: "Text & embeddings", icon: "messages", root: "text" },
+  { id: "image", cn: "图像生成与处理", en: "Image generation", icon: "image", root: "images" },
+  { id: "video", cn: "视频生成", en: "Video generation", icon: "video", root: "video" },
+  { id: "audio", cn: "音频与音乐", en: "Audio & music", icon: "waveform", root: "audio-music" },
+  { id: "tools", cn: "工具与 PPT", en: "Tools & presentations", icon: "wrench", root: "tools" },
+];
+
+const capabilityGroups = new Map(
+  capabilities.map(({ id }) => [
+    id,
+    new Map([...groups.keys()].map((provider) => [provider, []])),
+  ]),
+);
+
+function classifyCapability(route, operation, provider) {
+  const haystack = [route, operation.summary, operation.description, ...(operation.tags || [])]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (/^\/v1\/(?:chat\/completions|completions|embeddings)$/.test(route)) return "text";
+  if (/^\/(?:apps\/ppt|api\/ppt|ppt\/)/.test(route)) return "tools";
+  if (
+    /^\/(?:suno|fish)\//.test(route) ||
+    /^\/v1\/audio\//.test(route) ||
+    /^\/ent\/v2\/(?:text2audio|timing2audio|lip-sync)$/.test(route)
+  ) return "audio";
+
+  if (
+    route === "/v1/videos/{task_id}/content" ||
+    /^\/v1beta\/models\/gemini-2\.5-flash-image:generateContent$/.test(route) ||
+    /^\/v1\/images\//.test(route) ||
+    /^\/sd\//.test(route) ||
+    /^\/ideogram\//.test(route) ||
+    /^\/api\/tasks\/(?:visual|document)\//.test(route) ||
+    /^\/api\/v1\/(?:images|mx)\//.test(route) ||
+    /^\/api\/xxx\/xxx$/.test(route) ||
+    /^\/mj\//.test(route) ||
+    /^\/kling\/v1\/images\//.test(route) ||
+    /^\/ent\/v2\/reference2image$/.test(route) ||
+    provider === "MewXAI" ||
+    provider === "佐糖"
+  ) return "image";
+
+  if (
+    /video|视频|\/veo\/|\/wan\/|\/kling\/|\/vidu\/|\/hailuo\/|\/luma|\/runwayml\/|\/seedance\/|\/sora\//.test(haystack)
+  ) return "video";
+
+  if (/image|图像|图片|绘图|midjourney|ideogram|stable|二维码/.test(haystack)) return "image";
+  return "tools";
+}
+
 const methods = ["get", "post", "put", "patch", "delete", "head", "options"];
 for (const [route, pathItem] of Object.entries(spec.paths || {})) {
   for (const method of methods) {
     const operation = pathItem[method];
-    if (!operation) continue;
-    groups.get(classify(method, route, operation)).push(`${method.toUpperCase()} ${route}`);
+    if (!operation || operation["x-hidden"]) continue;
+    const provider = classifyProvider(method, route, operation);
+    const capability = classifyCapability(route, operation, provider);
+    const page = `${method.toUpperCase()} ${route}`;
+    groups.get(provider).push(page);
+    capabilityGroups.get(capability).get(provider).push(page);
   }
 }
 
@@ -81,15 +138,25 @@ const englishVendorNames = {
   "其他与兼容接口": "Other and compatible APIs",
 };
 
-function vendorGroups(openapi, english = false) {
-  return [...groups.entries()]
-    .filter(([, pages]) => pages.length > 0)
-    .map(([group, pages]) => ({
-      group: english ? englishVendorNames[group] || group : group,
+function capabilityNavigation({ english = false } = {}) {
+  const prefix = english ? "en/" : "";
+  return capabilities.map((capability) => {
+    const providers = [...capabilityGroups.get(capability.id).entries()]
+      .filter(([, pages]) => pages.length > 0)
+      .map(([provider, pages]) => ({
+        group: english ? englishVendorNames[provider] || provider : provider,
+        expanded: false,
+        pages,
+      }));
+
+    return {
+      group: english ? capability.en : capability.cn,
+      icon: capability.icon,
+      root: `${prefix}api-reference/${capability.root}`,
       expanded: false,
-      openapi,
-      pages,
-    }));
+      pages: providers.length === 1 ? providers[0].pages : providers,
+    };
+  });
 }
 
 function tabs({ english = false } = {}) {
@@ -119,7 +186,7 @@ function tabs({ english = false } = {}) {
       groups: [
         {
           group: english ? "Getting started" : "开始使用",
-          pages: [`${prefix}index`, `${prefix}quickstart`],
+          pages: [`${prefix}index`, `${prefix}quickstart`, `${prefix}guides/choose-api`],
         },
         {
           group: english ? "Developer guides" : "开发指南",
@@ -137,11 +204,17 @@ function tabs({ english = false } = {}) {
       groups: [
         {
           group: english ? "API overview" : "接口说明",
-          pages: [`${prefix}api-reference/overview`],
+          pages: [
+            `${prefix}api-reference/overview`,
+            `${prefix}guides/authentication`,
+            `${prefix}guides/async-tasks`,
+            `${prefix}guides/errors`,
+          ],
         },
         {
-          group: english ? "Browse by provider" : "按厂商浏览",
-          pages: vendorGroups(openapi, english),
+          group: english ? "Model APIs" : "模型接口",
+          openapi,
+          pages: capabilityNavigation({ english }),
         },
       ],
     },
@@ -165,16 +238,22 @@ docs.navigation = {
       language: "cn",
       default: true,
       navbar: {
-        links: [{ label: "模型列表", href: "https://api.maxapi.ai/modelmak" }],
-        primary: { type: "button", label: "获取KEY", href: "http://api.maxapi.ai" },
+        links: [
+          { label: "模型与价格", href: "https://api.maxapi.ai/modelmak" },
+          { label: "控制台", href: "https://api.maxapi.ai" },
+        ],
+        primary: { type: "button", label: "获取 API Key", href: "https://api.maxapi.ai" },
       },
       tabs: tabs(),
     },
     {
       language: "en",
       navbar: {
-        links: [{ label: "Models", href: "https://api.maxapi.ai/modelmak" }],
-        primary: { type: "button", label: "Get API key", href: "http://api.maxapi.ai" },
+        links: [
+          { label: "Models & pricing", href: "https://api.maxapi.ai/modelmak" },
+          { label: "Console", href: "https://api.maxapi.ai" },
+        ],
+        primary: { type: "button", label: "Get API key", href: "https://api.maxapi.ai" },
       },
       tabs: tabs({ english: true }),
     },
@@ -184,8 +263,12 @@ delete docs.navbar;
 
 const assigned = [...groups.values()].reduce((total, pages) => total + pages.length, 0);
 fs.writeFileSync(docsPath, `${JSON.stringify(docs, null, 2)}\n`);
-const localizedVendorGroups = docs.navigation.languages[0].tabs[1].groups[1].pages;
-console.log(`Organized ${assigned} operations into ${localizedVendorGroups.length} collapsible vendor groups per language.`);
-for (const group of localizedVendorGroups) {
-  console.log(`${group.group}: ${group.pages.length}`);
+const localizedCapabilityGroups = docs.navigation.languages[0].tabs[1].groups[1].pages;
+console.log(`Organized ${assigned} operations into ${localizedCapabilityGroups.length} capability groups per language.`);
+for (const group of localizedCapabilityGroups) {
+  const operationCount = group.pages.reduce((count, item) => {
+    if (typeof item === "string") return count + 1;
+    return count + item.pages.length;
+  }, 0);
+  console.log(`${group.group}: ${operationCount}`);
 }

@@ -1,60 +1,61 @@
 ---
 title: "MaxAPI developer documentation"
-description: "Access text, image, video, audio, and music models through one API."
+description: "Call text, image, video, audio, and music models through one API platform."
+mode: "wide"
 ---
 
-MaxAPI provides a unified API for AI models. You can reuse the OpenAI SDK or call provider-native endpoints when you need model-specific features.
+Use one account and API key for OpenAI-compatible endpoints and provider-native APIs. Endpoint pages include the full URL, request parameters, code samples, response schemas, and an interactive playground.
 
-<CardGroup cols={2}>
-  <Card title="Quickstart" icon="rocket" href="/en/quickstart">
-    Get an API key and send your first request in five minutes.
+<CardGroup cols={3}>
+  <Card title="Start in five minutes" icon="rocket" href="/en/quickstart">
+    Send your first chat request with the OpenAI SDK or cURL.
   </Card>
-  <Card title="API Reference" icon="brackets-curly" href="/en/api-reference/overview">
-    Explore parameters, response schemas, and interactive examples.
+  <Card title="Browse the API catalog" icon="square-terminal" href="/en/api-reference/overview">
+    Find endpoints by text, image, video, audio, or tools.
   </Card>
-  <Card title="Authentication" icon="key" href="/en/guides/authentication">
-    Learn how to send and protect your API key.
-  </Card>
-  <Card title="Asynchronous tasks" icon="clock" href="/en/guides/async-tasks">
-    Create and monitor image, video, and music generation tasks.
+  <Card title="Choose an API format" icon="shuffle" href="/en/guides/choose-api">
+    Compare OpenAI-compatible, task-based, and provider-native formats.
   </Card>
 </CardGroup>
 
-## Base URL
-
-Send API requests to:
+## API base URL
 
 ```text
 https://api.maxapi.ai
 ```
 
-Most text models are compatible with the OpenAI API. Change the base URL, API key, and model ID to migrate an existing application.
+OpenAI SDKs normally use the `/v1` base path:
 
-<Tip>
-  Model availability changes over time. Use the model list in the MaxAPI console as the source of truth.
-</Tip>
+```text
+https://api.maxapi.ai/v1
+```
 
-## Supported capabilities
+<Info>
+  Append provider-native routes directly to `https://api.maxapi.ai`. Do not add an extra `/v1` before routes such as `/wan/*`, `/kling/*`, or `/vidu/*`.
+</Info>
 
-<CardGroup cols={3}>
-  <Card title="Text and chat" icon="messages">Chat completions, text completions, and embeddings.</Card>
-  <Card title="Images" icon="image">DALL·E, Flux, Stable Diffusion, Midjourney, and more.</Card>
-  <Card title="Video" icon="video">Veo, Wan, Sora, Vidu, Luma, Hailuo, and more.</Card>
-  <Card title="Audio" icon="waveform">Text-to-speech, transcription, and translation.</Card>
-  <Card title="Music" icon="music">Music and lyrics generation with asynchronous task support.</Card>
-  <Card title="Native formats" icon="code">Provider-compatible request formats for advanced features.</Card>
+## Browse by capability
+
+<CardGroup cols={2}>
+  <Card title="Text & embeddings" icon="messages" href="/en/api-reference/text">Chat, completions, and vector embeddings.</Card>
+  <Card title="Image generation" icon="image" href="/en/api-reference/images">Generate, edit, upscale, segment, and restore images.</Card>
+  <Card title="Video generation" icon="video" href="/en/api-reference/video">Create and edit videos through asynchronous tasks.</Card>
+  <Card title="Audio & music" icon="waveform" href="/en/api-reference/audio-music">Speech, transcription, sound effects, music, and lyrics.</Card>
+  <Card title="Tools & presentations" icon="wrench" href="/en/api-reference/tools">Presentation, file, image utility, and account endpoints.</Card>
+  <Card title="Client integrations" icon="plug" href="/en/usercases/index">Configure Cursor, Claude Code, Chatbox, and other clients.</Card>
 </CardGroup>
 
-## Choose an API format
+## Make your first call
 
-<AccordionGroup>
-  <Accordion title="OpenAI-compatible format">
-    Use this format for chat, completions, embeddings, images, and audio. Existing OpenAI applications usually require only configuration changes.
-  </Accordion>
-  <Accordion title="Unified asynchronous format">
-    Use this format for operations that take longer to complete. Create a task, then poll its status with the returned task ID.
-  </Accordion>
-  <Accordion title="Provider-native format">
-    Use a native format when you need advanced provider-specific parameters or want to migrate an existing provider integration.
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Create an API key">Create a key in the MaxAPI console and store it only in a server-side environment variable.</Step>
+  <Step title="Choose a model and endpoint">Copy the exact model ID, then open the matching capability and provider in the API catalog.</Step>
+  <Step title="Review the contract">Check the HTTP method, full URL, authentication header, required fields, and success response.</Step>
+  <Step title="Test or copy code">Use the endpoint playground or copy a cURL, Python, JavaScript, Go, or Java example.</Step>
+</Steps>
+
+<CardGroup cols={3}>
+  <Card title="Authentication" icon="key" href="/en/guides/authentication">Store and send your API key safely.</Card>
+  <Card title="Async tasks" icon="clock" href="/en/guides/async-tasks">Handle image, video, and music jobs.</Card>
+  <Card title="Errors" icon="triangle-alert" href="/en/guides/errors">Handle HTTP and provider errors with safe retries.</Card>
+</CardGroup>

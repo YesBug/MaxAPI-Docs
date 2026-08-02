@@ -20,6 +20,7 @@ const exact = new Map(Object.entries({
   "获取歌词": "Get lyrics",
   "获取音乐": "Get music",
   "创建嵌入": "Create embeddings",
+  "聊天补全": "Create chat completion",
   "创建转录": "Create transcription",
   "创建翻译": "Create translation",
   "内容补全接口": "Create completion",
@@ -84,6 +85,11 @@ for (const [route, pathItem] of Object.entries(document.paths || {})) {
     operation.summary = englishSummary(operation.summary, method, route);
     if (operation.description && /[\u3400-\u9fff]/.test(operation.description)) {
       operation.description = `Use this endpoint to call the provider-compatible ${operation.summary.toLowerCase()} operation through MaxAPI.`;
+    }
+    for (const [status, response] of Object.entries(operation.responses || {})) {
+      if (response.description && /[\u3400-\u9fff]/.test(response.description)) {
+        response.description = /^2/.test(status) ? "Request succeeded." : "Request failed.";
+      }
     }
     operation.tags = ["MaxAPI endpoints"];
   }

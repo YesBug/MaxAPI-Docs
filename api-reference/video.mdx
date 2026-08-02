@@ -1,0 +1,31 @@
+---
+title: "视频生成"
+description: "浏览文生视频、图生视频、视频编辑和任务查询接口。"
+---
+
+视频生成通常是异步任务。创建接口返回任务 ID；查询接口返回状态、错误信息和最终视频地址。
+
+## 支持的接口族
+
+| 厂商或格式 | 常见路径前缀 | 典型能力 |
+| --- | --- | --- |
+| Google Veo | `/vertex/*`、`/aistudio/*`、`/veo/*` | 文生视频、图生视频、视频延长 |
+| Wan | `/wan/*` | 文生视频、图生视频 |
+| Kling | `/kling/*` | 文生视频、图生视频 |
+| Vidu | `/vidu/*`、`/ent/v2/*` | 参考生视频、首尾帧、模板、超清 |
+| MiniMax Hailuo | `/hailuo/*` | 视频生成与文件下载 |
+| Luma AI | `/luma/*` | 视频生成、查询和延长 |
+| Runway | `/runwayml/*` | 图生视频、视频编辑、角色控制 |
+
+## 标准调用流程
+
+<Steps>
+  <Step title="提交生成任务">发送提示词、输入图片或视频及模型参数。</Step>
+  <Step title="保存任务 ID">从响应中的 `id`、`task_id` 或 `taskId` 读取实际字段。</Step>
+  <Step title="轮询同一接口族">按查询接口定义判断成功、失败或仍在处理。</Step>
+  <Step title="下载并保存结果">生成资源 URL 可能过期，请及时复制到自己的存储。</Step>
+</Steps>
+
+<Card title="实现可靠的任务轮询" icon="clock" href="/guides/async-tasks">
+  查看退避、超时、失败状态和资源下载建议。
+</Card>

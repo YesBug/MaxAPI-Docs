@@ -3,11 +3,19 @@ title: "Quickstart"
 description: "Send your first chat request with MaxAPI."
 ---
 
-This guide uses the OpenAI-compatible Chat Completions API. You need a MaxAPI account and API key before you begin.
+This guide uses the OpenAI-compatible Chat Completions API. Before you begin, you need:
+
+- A MaxAPI account and API key.
+- An available model ID from the console.
+- `curl`, Python 3.8+, or Node.js 18+.
 
 <Steps>
   <Step title="Create an API key">
-    Sign in to MaxAPI and create an API key. Keys usually begin with `sk-`.
+    Sign in to MaxAPI and create an API key. Set it as an environment variable in your current terminal:
+
+    ```bash
+    export MAXAPI_API_KEY="YOUR_API_KEY"
+    ```
 
     <Warning>
       Store the key immediately. Never expose it in browser code, mobile applications, or public repositories.
@@ -15,12 +23,22 @@ This guide uses the OpenAI-compatible Chat Completions API. You need a MaxAPI ac
   </Step>
 
   <Step title="Send a request">
-    Replace `YOUR_API_KEY` and `YOUR_MODEL_ID` with your API key and a model ID from the model list.
+    Replace `YOUR_MODEL_ID` with a model ID from the console. Install the `openai` package before you use the Python or Node.js example.
+
+    <CodeGroup>
+    ```bash Python
+    python -m pip install openai
+    ```
+
+    ```bash Node.js
+    npm install openai
+    ```
+    </CodeGroup>
 
     <CodeGroup>
     ```bash cURL
     curl https://api.maxapi.ai/v1/chat/completions \
-      -H "Authorization: Bearer YOUR_API_KEY" \
+      -H "Authorization: Bearer $MAXAPI_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
         "model": "YOUR_MODEL_ID",
@@ -31,10 +49,11 @@ This guide uses the OpenAI-compatible Chat Completions API. You need a MaxAPI ac
     ```
 
     ```python Python
+    import os
     from openai import OpenAI
 
     client = OpenAI(
-        api_key="YOUR_API_KEY",
+        api_key=os.environ["MAXAPI_API_KEY"],
         base_url="https://api.maxapi.ai/v1",
     )
 
@@ -52,7 +71,7 @@ This guide uses the OpenAI-compatible Chat Completions API. You need a MaxAPI ac
     import OpenAI from "openai";
 
     const client = new OpenAI({
-      apiKey: "YOUR_API_KEY",
+      apiKey: process.env.MAXAPI_API_KEY,
       baseURL: "https://api.maxapi.ai/v1",
     });
 
@@ -73,9 +92,21 @@ This guide uses the OpenAI-compatible Chat Completions API. You need a MaxAPI ac
   </Step>
 </Steps>
 
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| `401` response | Confirm that `MAXAPI_API_KEY` is set and the header includes the `Bearer` prefix |
+| `404` response | Use `https://api.maxapi.ai/v1` for the SDK base URL or the complete path for a direct request |
+| Model not found | Copy the model ID from the console instead of using its display name |
+| Request does not finish promptly | Check whether the model uses an asynchronous task endpoint |
+
 ## Next steps
 
 <CardGroup cols={2}>
+  <Card title="Choose an API format" icon="shuffle" href="/en/guides/choose-api">
+    Decide between an OpenAI-compatible and provider-native format.
+  </Card>
   <Card title="Authentication" icon="key" href="/en/guides/authentication">
     Manage API keys safely.
   </Card>
