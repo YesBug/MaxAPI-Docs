@@ -1,0 +1,23 @@
+---
+title: "价格、额度与日志"
+description: "提交前估算成本，任务结束后核对实际费用。"
+icon: "receipt"
+---
+
+## 提交前
+
+1. 打开[模型广场](https://maxapi.ai/models)，按模型 ID 查找价格，确认分组与速度档位。视频还要核对分辨率和片段数。
+2. 在[钱包](https://maxapi.ai/wallet)查看可用余额和充值入口。若密钥有限额，还需检查[密钥剩余额度](https://maxapi.ai/keys)。
+3. 将每个后续操作分别计入预算。例如生成一张图、放大、制作视频，是三个独立任务。
+
+## 任务结束后
+
+提交时网关可先预扣费用，完成后按结算结果核对。成功响应若包含 `usage.amount_usd`，单位为美元。`settlement_basis` 为 `precharge` 且 `units` 为 `null` 表示按预扣金额结算，不能把空值理解为零用量。
+
+| 核对内容 | 入口 |
+| --- | --- |
+| 任务 ID、进度、失败原因 | [绘图日志](https://maxapi.ai/usage-logs/drawing) |
+| 对应时间的请求与费用 | [使用日志](https://maxapi.ai/usage-logs/common) |
+| 充值与交易记录 | [钱包记录](https://maxapi.ai/wallet/history) |
+
+如果请求超时而余额变化，先查任务是否已创建。失败时核对退款记录，避免重复提交。反馈问题时提供时间、模型 ID、公开任务 ID 和请求 ID，隐藏密钥、原图和私人链接。

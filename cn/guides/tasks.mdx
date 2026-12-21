@@ -1,0 +1,54 @@
+---
+title: "异步任务与回调"
+description: "在提交时保存 ID，按查询接口选择正确的状态和结果字段。"
+icon: "clock"
+---
+
+## 用统一接口提交
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/task/submit" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "midjourney-imagine",
+  "input": {
+    "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+    "speed": "fast"
+  }
+}'
+```
+
+将返回的 `id` 保存为环境变量 `TASK_ID`，并与你的业务记录关联。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/task/$TASK_ID" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```
+
+## 识别任务状态
+
+| 含义 | [统一任务](/cn/api/task) | [Midjourney 直接接口](/cn/api/result) |
+| --- | --- | --- |
+| 查询路径 | `/v1/task/{id}` | `/midjourney/task/{id}` |
+| 标识 | `id` | `task_id` |
+| 排队 | `queued` | `submitted` |
+| 处理中 | `in_progress` | `in_progress` |
+| 完成 | `completed` | `success` |
+| 失败 | `failed`，查看 `error` | `failure`，查看 `fail_reason` |
+| 结果数组 | `outputs` | `images`、`videos` 或 `descriptions` |
+| 结束时间（Unix 秒） | `completed_at` | `finished_at` |
+
+HTTP 200 表示请求成功返回。先检查任务状态，再读取结果。上传和图片反推可能在提交时就已完成。
+
+## 轮询策略
+
+- 每隔几秒查询一次。收到 429 时增加间隔，如有 `Retry-After` 则遵守该值。
+- 设置本地等待上限。超时只停止等待，请保留 ID，以便稍后继续查询。
+- 提交连接中断时，先在[绘图日志](https://maxapi.ai/usage-logs/drawing)核实任务是否创建。重复 POST 可能产生额外费用。
+
+## 接收通知
+
+服务启用回调后，统一接口在顶层传 `callback_url`，直接接口传 `notify_hook`。使用可直接接收 JSON POST 的公网 HTTPS 地址，避免重定向。不要同时传两个字段。
+
+接收端按任务 ID 去重，快速返回 2xx。处理订单或交付文件前，用自己的密钥查询确认最终状态。未收到通知时用轮询补查。如返回 `invalid_or_disabled_callback`，检查地址和开通情况。

@@ -1,0 +1,34 @@
+---
+title: "Troubleshooting"
+description: "Distinguish a rejected request from a failed asynchronous task before retrying."
+icon: "circle-question"
+---
+
+## Rejected requests
+
+For validation errors, inspect `error.reason` first. Sending only one image to blend can produce a response like this.
+
+```json
+{"error":{"code":"invalid_request","reason":"invalid_images","message":"Invalid request"}}
+```
+
+| HTTP | First check |
+| --- | --- |
+| 400 | For `invalid_images` check array length, for `invalid_index` check one-based positions, and for `unsupported_mj_parameter` remove fields outside the selected action |
+| 401 | Check the full key, expiration and `Authorization: Bearer` format |
+| 403 | Check model restrictions, source IP and account access |
+| 404 | Verify the path, public task ID, account and key |
+| 409 | For `task_not_finished`, query the parent. Resolve any parent failure before proceeding |
+| 415 | Set `Content-Type: application/json` |
+| 429 | Reduce concurrency, increase intervals and follow retry headers |
+| 5xx | Check [service status](https://maxapi.ai/status) and confirm whether submission succeeded before retrying |
+
+## Successful request with no image
+
+- Keep [polling](/en/guides/tasks) for `submitted`, `queued` or `in_progress`.
+- Stop polling on `failure` or `failed`. Read `fail_reason` or `error` respectively.
+- Describe and shorten return text. Video returns clips. The unified API puts all results in `outputs`.
+
+## Further investigation
+
+Record the `x-max-api-request-id` response header, timestamp, HTTP status and public task ID. Compare [logs and charges](/en/guides/billing). Remove authorization headers before sharing diagnostics.

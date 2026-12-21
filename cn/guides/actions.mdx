@@ -1,0 +1,64 @@
+---
+title: "放大、变体与局部重绘"
+description: "使用已完成任务的可用操作创建子任务。"
+icon: "wand-magic-sparkles"
+---
+
+## 检查父任务
+
+[查询绘图任务](/cn/api/result)，确认 `status` 为 `success`。`actions` 列出动作，`action_options` 提供各个位置可用的具体选项。序号 `index` 从 **1** 开始。只使用结果里实际存在的序号和选项。
+
+```json
+{
+  "task_id": "TASK_ID",
+  "action": "imagine",
+  "status": "success",
+  "images": ["https://example.com/boat.png"],
+  "actions": ["upscale", "variation", "video"],
+  "action_options": [{"action": "upscale", "index": 1}]
+}
+```
+
+## 放大第一张图
+
+把 `PARENT_ID` 换成父任务 ID。每次调用[后续操作](/cn/api/action)都会提交一项新任务，保存新返回的 `task_id` 并单独查询。
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/action" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "action": "upscale",
+  "task_id": "PARENT_ID",
+  "index": 1
+}'
+```
+
+| action | 如何选择参数 |
+| --- | --- |
+| `upscale` | 根据可选项传 `type`（`subtle` 或 `creative`）或 `scale`（2 或 4） |
+| `variation` | 用 `index` 选图，可选 `strength` 为 `subtle` 或 `strong` |
+| `reroll` | 重新生成，可传新 `prompt`，省略 `index` |
+| `pan` | `direction` 为 `up`、`down`、`left` 或 `right` |
+| `zoom` | `zoom` 在 1 到 2 之间，取父任务支持的值 |
+| `inpaint` | `mask` 必须以 `data:image/png;base64,` 开头，可添加 `prompt` |
+
+## 用统一接口扩图
+
+只有父任务提供对应选项时才能执行。统一任务模型名是 `midjourney-zoom-out`，直接操作名是 `zoom`。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/task/submit" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "midjourney-zoom-out",
+  "input": {
+    "task_id": "PARENT_ID",
+    "index": 1,
+    "zoom": 1.5
+  }
+}'
+```
+
+子任务省略 `speed` 时可能沿用父任务速度。显式选择速度前，请检查[计费规则](/cn/guides/billing)。

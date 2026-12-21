@@ -1,0 +1,53 @@
+---
+title: "Reference images and editing"
+description: "Choose between image prompts, blending, description and editing."
+icon: "images"
+---
+
+## Prepare assets
+
+Use `image` for one file or `images` for an array. Supply accessible HTTPS URLs or full data URIs such as `data:image/png;base64,...`. Each inline image can decode to at most 20 MiB. Replace the `example.com` URLs with your own assets.
+
+| Goal | Endpoint | Parameters | Result |
+| --- | --- | --- | --- |
+| Obtain image URLs | [Upload](/en/api/upload) | 1–5 `images` | `images` |
+| Guide a drawing with text | [Imagine](/en/api/imagine) | `prompt` and up to 5 optional `images` | `images` |
+| Generate descriptions | [Describe](/en/api/describe) | `image` and optional `language: "en"` | `descriptions` |
+| Refine text | [Shorten](/en/api/shorten) | `prompt` | `descriptions` |
+
+## Blend two images
+
+[Blend](/en/api/blend) accepts 2–5 images. Set `dimensions` to `LANDSCAPE`, `PORTRAIT` or the default `SQUARE`. For text guidance, send `images` to the imagine endpoint instead.
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/blend" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "images": [
+    "https://example.com/boat.png",
+    "https://example.com/lake.jpg"
+  ],
+  "dimensions": "LANDSCAPE"
+}'
+```
+
+## Change the scene
+
+[Edit](/en/api/edit) takes an image and a description of the target scene. This example changes the lighting to blue hour and adds lanterns.
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/edit" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "image": "https://example.com/boat.png",
+  "prompt": "The same paper boat at blue hour, lanterns on the shore"
+}'
+```
+
+For a local change, check the parent for [inpaint](/en/guides/actions) support. Save the assets you need as soon as a [query](/en/api/result) returns `success`.
+
+## Select a version and quality
+
+Add a version flag such as `--v 7` or `--v 8.2` to the prompt. Choose only one of `--draft` and `--hd`. V7 accepts `--q 1`, `--q 2` and `--q 4`, with only `--q 1` in draft mode. Omit `--q` for V8 variants and V9. Version availability depends on the service.

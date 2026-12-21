@@ -1,0 +1,2666 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MaxAPI developer API",
+    "version": "0.7.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.maxapi.ai"
+    }
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "paths": {
+    "/v1/models": {
+      "get": {
+        "operationId": "models",
+        "summary": "List models",
+        "description": "List models visible to your key. Copy the id from data.",
+        "responses": {
+          "200": {
+            "description": "Available models.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Models"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/task/submit": {
+      "post": {
+        "operationId": "submit",
+        "summary": "Submit a task",
+        "description": "Select a model and pass its parameters in input. Keep the returned id for polling.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResult"
+                },
+                "example": {
+                  "id": "TASK_ID",
+                  "status": "queued"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/task/{id}": {
+      "get": {
+        "operationId": "task",
+        "summary": "Retrieve a task",
+        "description": "Read outputs on completion or error on failure.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResult"
+                },
+                "example": {
+                  "id": "TASK_ID",
+                  "status": "completed",
+                  "outputs": [
+                    "https://example.com/boat.png"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Public task ID.",
+              "example": "TASK_ID"
+            }
+          }
+        ]
+      }
+    },
+    "/midjourney/imagine": {
+      "post": {
+        "operationId": "imagine",
+        "summary": "Generate images",
+        "description": "Generate images from text with up to five optional reference images.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "imagine"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImagineRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/upload": {
+      "post": {
+        "operationId": "upload",
+        "summary": "Upload images",
+        "description": "Send one to five images. Read images on success.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "upload"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/blend": {
+      "post": {
+        "operationId": "blend",
+        "summary": "Blend images",
+        "description": "Combine two to five images. Omit prompt.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "blend"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlendRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/describe": {
+      "post": {
+        "operationId": "describe",
+        "summary": "Describe an image",
+        "description": "Read descriptions if ready, or poll the returned task.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "describe"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DescribeRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/shorten": {
+      "post": {
+        "operationId": "shorten",
+        "summary": "Shorten a prompt",
+        "description": "Submit a prompt and read descriptions on success.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "shorten"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShortenRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/edit": {
+      "post": {
+        "operationId": "edit",
+        "summary": "Edit an image",
+        "description": "Provide a source image and target prompt. Use the action endpoint for inpainting.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "edit"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/video": {
+      "post": {
+        "operationId": "video",
+        "summary": "Generate video",
+        "description": "Provide an image or a completed task_id and index. Replace the example URL.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "video"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              },
+              "example": {
+                "image": "https://example.com/boat.png",
+                "motion": "low",
+                "batch_size": 1,
+                "speed": "fast",
+                "resolution": "480p"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/action": {
+      "post": {
+        "operationId": "action",
+        "summary": "Run an action",
+        "description": "Check actions and action_options on the parent. Supply only the selected fields and save the new task_id.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "upscale"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/task/{id}": {
+      "get": {
+        "operationId": "result",
+        "summary": "Retrieve a Midjourney task",
+        "description": "On success, read images, videos or descriptions for the requested operation.",
+        "responses": {
+          "200": {
+            "description": "Check status for completion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "success",
+                  "action": "imagine",
+                  "images": [
+                    "https://example.com/boat.png"
+                  ],
+                  "actions": [
+                    "upscale",
+                    "video"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check HTTP status and error details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Public task ID.",
+              "example": "TASK_ID"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "ImagineInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "images": {
+            "type": "array",
+            "description": "Array of image URLs or data URIs.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ]
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "Select the image bot.",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "ImagineRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "images": {
+            "type": "array",
+            "description": "Array of image URLs or data URIs.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ]
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "Select the image bot.",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "UploadInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "Array of image URLs or data URIs.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ],
+            "minItems": 1
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "UploadRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "Array of image URLs or data URIs.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ],
+            "minItems": 1
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "BlendInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "Array of image URLs or data URIs.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ],
+            "minItems": 2
+          },
+          "dimensions": {
+            "type": "string",
+            "description": "Canvas orientation.",
+            "enum": [
+              "SQUARE",
+              "PORTRAIT",
+              "LANDSCAPE"
+            ],
+            "default": "SQUARE"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "Select the image bot.",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "BlendRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "Array of image URLs or data URIs.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ],
+            "minItems": 2
+          },
+          "dimensions": {
+            "type": "string",
+            "description": "Canvas orientation.",
+            "enum": [
+              "SQUARE",
+              "PORTRAIT",
+              "LANDSCAPE"
+            ],
+            "default": "SQUARE"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "Select the image bot.",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "DescribeInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "Accessible image URL or Base64 data URI. Replace the sample URL.",
+            "example": "https://example.com/boat.png"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "Select the image bot.",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "language": {
+            "type": "string",
+            "description": "Description language.",
+            "enum": [
+              "zh",
+              "zh_cn",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "additionalProperties": false
+      },
+      "DescribeRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "Accessible image URL or Base64 data URI. Replace the sample URL.",
+            "example": "https://example.com/boat.png"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "Select the image bot.",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "language": {
+            "type": "string",
+            "description": "Description language.",
+            "enum": [
+              "zh",
+              "zh_cn",
+              "en"
+            ]
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "additionalProperties": false
+      },
+      "ShortenInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "Select the image bot.",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "ShortenRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "Select the image bot.",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "EditInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "Accessible image URL or Base64 data URI. Replace the sample URL.",
+            "example": "https://example.com/boat.png"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "image",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "EditRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "Accessible image URL or Base64 data URI. Replace the sample URL.",
+            "example": "https://example.com/boat.png"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "image",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "VideoInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "Accessible image URL or Base64 data URI. Replace the sample URL.",
+            "example": "https://example.com/boat.png"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "index": {
+            "type": "integer",
+            "description": "One-based position in the actual result.",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "end_image": {
+            "type": "string",
+            "description": "Accessible image URL or Base64 data URI. Replace the sample URL.",
+            "example": "https://example.com/boat.png"
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "Loop the clip. Mutually exclusive with end_image when true."
+          },
+          "motion": {
+            "type": "string",
+            "description": "Motion intensity.",
+            "enum": [
+              "low",
+              "high"
+            ],
+            "default": "low"
+          },
+          "batch_size": {
+            "type": "integer",
+            "description": "Number of clips.",
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "example": 1
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Video resolution.",
+            "enum": [
+              "480p",
+              "720p"
+            ],
+            "example": "480p"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "image"
+            ],
+            "not": {
+              "required": [
+                "index"
+              ]
+            }
+          },
+          {
+            "required": [
+              "task_id"
+            ]
+          }
+        ]
+      },
+      "VideoRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "Accessible image URL or Base64 data URI. Replace the sample URL.",
+            "example": "https://example.com/boat.png"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "index": {
+            "type": "integer",
+            "description": "One-based position in the actual result.",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "end_image": {
+            "type": "string",
+            "description": "Accessible image URL or Base64 data URI. Replace the sample URL.",
+            "example": "https://example.com/boat.png"
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "Loop the clip. Mutually exclusive with end_image when true."
+          },
+          "motion": {
+            "type": "string",
+            "description": "Motion intensity.",
+            "enum": [
+              "low",
+              "high"
+            ],
+            "default": "low"
+          },
+          "batch_size": {
+            "type": "integer",
+            "description": "Number of clips.",
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "example": 1
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Video resolution.",
+            "enum": [
+              "480p",
+              "720p"
+            ],
+            "example": "480p"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "image"
+            ],
+            "not": {
+              "required": [
+                "index"
+              ]
+            }
+          },
+          {
+            "required": [
+              "task_id"
+            ]
+          }
+        ]
+      },
+      "UpscaleInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "One-based position in the actual result.",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "type": {
+            "type": "string",
+            "description": "Choose an available style.",
+            "enum": [
+              "subtle",
+              "creative"
+            ]
+          },
+          "scale": {
+            "type": "integer",
+            "description": "Choose an available scale.",
+            "enum": [
+              2,
+              4
+            ]
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "VariationInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "One-based position in the actual result.",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "strength": {
+            "type": "string",
+            "description": "Variation strength.",
+            "enum": [
+              "strong",
+              "subtle"
+            ]
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "RerollInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "PanInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "One-based position in the actual result.",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "direction": {
+            "type": "string",
+            "description": "Pan direction.",
+            "enum": [
+              "left",
+              "right",
+              "up",
+              "down"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id",
+          "direction"
+        ],
+        "additionalProperties": false
+      },
+      "ZoomInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "One-based position in the actual result.",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "zoom": {
+            "type": "number",
+            "description": "Use a supported zoom factor.",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "InpaintInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "One-based position in the actual result.",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "mask": {
+            "type": "string",
+            "description": "PNG mask data URI.",
+            "pattern": "^data:image/png;base64,"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id",
+          "mask"
+        ],
+        "additionalProperties": false
+      },
+      "VideoExtendInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Public ID of a successful parent task.",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "One-based position in the actual result.",
+            "minimum": 1,
+            "maximum": 4,
+            "example": 1
+          },
+          "motion": {
+            "type": "string",
+            "description": "Motion intensity.",
+            "enum": [
+              "low",
+              "high"
+            ],
+            "default": "low"
+          },
+          "batch_size": {
+            "type": "integer",
+            "description": "Number of clips.",
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "example": 1
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Video resolution.",
+            "enum": [
+              "480p",
+              "720p"
+            ],
+            "example": "480p"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt, up to 6,000 characters.",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "ActionRequest": {
+        "oneOf": [
+          {
+            "title": "upscale",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "upscale"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "Public ID of a successful parent task.",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "Processing speed. Video excludes relax.",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "One-based position in the actual result.",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "type": {
+                "type": "string",
+                "description": "Choose an available style.",
+                "enum": [
+                  "subtle",
+                  "creative"
+                ]
+              },
+              "scale": {
+                "type": "integer",
+                "description": "Choose an available scale.",
+                "enum": [
+                  2,
+                  4
+                ]
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "variation",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "variation"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "Public ID of a successful parent task.",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "Processing speed. Video excludes relax.",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "One-based position in the actual result.",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "strength": {
+                "type": "string",
+                "description": "Variation strength.",
+                "enum": [
+                  "strong",
+                  "subtle"
+                ]
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "reroll",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "reroll"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "Public ID of a successful parent task.",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "Processing speed. Video excludes relax.",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Prompt, up to 6,000 characters.",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "pan",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "pan"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "Public ID of a successful parent task.",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "Processing speed. Video excludes relax.",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "One-based position in the actual result.",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "direction": {
+                "type": "string",
+                "description": "Pan direction.",
+                "enum": [
+                  "left",
+                  "right",
+                  "up",
+                  "down"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Prompt, up to 6,000 characters.",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id",
+              "direction"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "zoom",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "zoom"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "Public ID of a successful parent task.",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "Processing speed. Video excludes relax.",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "One-based position in the actual result.",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "zoom": {
+                "type": "number",
+                "description": "Use a supported zoom factor.",
+                "minimum": 1,
+                "maximum": 2
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Prompt, up to 6,000 characters.",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "inpaint",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "inpaint"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "Public ID of a successful parent task.",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "Processing speed. Video excludes relax.",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "One-based position in the actual result.",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "mask": {
+                "type": "string",
+                "description": "PNG mask data URI.",
+                "pattern": "^data:image/png;base64,"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Prompt, up to 6,000 characters.",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id",
+              "mask"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "video-extend",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "video-extend"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "Public ID of a successful parent task.",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "Processing speed. Video excludes relax.",
+                "enum": [
+                  "fast",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "One-based position in the actual result.",
+                "minimum": 1,
+                "maximum": 4,
+                "example": 1
+              },
+              "motion": {
+                "type": "string",
+                "description": "Motion intensity.",
+                "enum": [
+                  "low",
+                  "high"
+                ],
+                "default": "low"
+              },
+              "batch_size": {
+                "type": "integer",
+                "description": "Number of clips.",
+                "enum": [
+                  1,
+                  2,
+                  4
+                ],
+                "example": 1
+              },
+              "resolution": {
+                "type": "string",
+                "description": "Video resolution.",
+                "enum": [
+                  "480p",
+                  "720p"
+                ],
+                "example": "480p"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Prompt, up to 6,000 characters.",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "example": {
+          "action": "upscale",
+          "task_id": "TASK_ID",
+          "index": 1
+        }
+      },
+      "SubmitRequest": {
+        "oneOf": [
+          {
+            "title": "midjourney-imagine",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-imagine"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ImagineInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-upload",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-upload"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/UploadInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-blend",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-blend"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/BlendInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-describe",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-describe"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/DescribeInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-shorten",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-shorten"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ShortenInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-edit",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-edit"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/EditInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-video",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-video"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/VideoInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-upscale",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-upscale"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/UpscaleInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-variation",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-variation"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/VariationInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-reroll",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-reroll"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/RerollInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-pan",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-pan"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/PanInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-zoom-out",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-zoom-out"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ZoomInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-inpaint",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-inpaint"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/InpaintInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-video-extend",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-video-extend"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/VideoExtendInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "Public HTTPS endpoint, only when callbacks are enabled.",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "example": {
+          "model": "midjourney-imagine",
+          "input": {
+            "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+            "speed": "fast"
+          }
+        }
+      },
+      "Models": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "example": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Model ID for requests.",
+                  "example": "midjourney-imagine"
+                },
+                "object": {
+                  "type": "string",
+                  "example": "model"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DirectResult": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Public task ID.",
+            "example": "TASK_ID"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "in_progress",
+              "success",
+              "failure"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "speed": {
+            "type": "string",
+            "description": "Processing speed. Video excludes relax.",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "Image URLs.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "videos": {
+            "type": "array",
+            "description": "Video URLs.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "descriptions": {
+            "type": "array",
+            "description": "Descriptions or shortened text.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "finished_at": {
+            "type": "integer",
+            "description": "Finish time in Unix seconds.",
+            "format": "int64"
+          },
+          "fail_reason": {
+            "type": "string",
+            "description": "Failure reason."
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "Creation time in Unix seconds.",
+            "format": "int64"
+          },
+          "actions": {
+            "type": "array",
+            "description": "Follow-up actions for this result.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action_options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "scale": {
+                  "type": "integer"
+                },
+                "strength": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "zoom": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "amount_usd": {
+                "type": "number",
+                "description": "Charge in USD."
+              },
+              "units": {
+                "type": "number",
+                "nullable": true
+              },
+              "settlement_basis": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "task_id",
+          "status"
+        ]
+      },
+      "TaskResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Public task ID.",
+            "example": "TASK_ID"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress",
+              "completed",
+              "failed"
+            ]
+          },
+          "outputs": {
+            "type": "array",
+            "description": "Ordered media URLs or text.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "completed_at": {
+            "type": "integer",
+            "description": "Finish time in Unix seconds.",
+            "format": "int64"
+          },
+          "error": {
+            "type": "string",
+            "description": "Failure reason."
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "Creation time in Unix seconds.",
+            "format": "int64"
+          },
+          "actions": {
+            "type": "array",
+            "description": "Follow-up actions for this result.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action_options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "scale": {
+                  "type": "integer"
+                },
+                "strength": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "zoom": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "amount_usd": {
+                "type": "number",
+                "description": "Charge in USD."
+              },
+              "units": {
+                "type": "number",
+                "nullable": true
+              },
+              "settlement_basis": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "Failure": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

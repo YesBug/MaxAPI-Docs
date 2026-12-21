@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="128" height="128">
+  <title>MaxAPI</title>
+  <g fill="#2867EF" transform="translate(0 40) skewX(-13) translate(0 -40)">
+    <rect x="12" y="16" width="14" height="48" rx="4"/>
+    <rect x="32" y="31" width="14" height="34" rx="4"/>
+    <rect x="52" y="10" width="14" height="60" rx="4"/>
+  </g>
+</svg>

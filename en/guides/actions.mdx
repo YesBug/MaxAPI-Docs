@@ -1,0 +1,64 @@
+---
+title: "Upscaling, variations and inpainting"
+description: "Create a child task from the options on a completed parent."
+icon: "wand-magic-sparkles"
+---
+
+## Inspect the parent
+
+[Retrieve the drawing](/en/api/result) and confirm `status` is `success`. Read `actions` for operation names and `action_options` for specific choices by position. The first `index` is **1**. Use only the positions and options actually returned.
+
+```json
+{
+  "task_id": "TASK_ID",
+  "action": "imagine",
+  "status": "success",
+  "images": ["https://example.com/boat.png"],
+  "actions": ["upscale", "variation", "video"],
+  "action_options": [{"action": "upscale", "index": 1}]
+}
+```
+
+## Upscale the first image
+
+Replace `PARENT_ID` with the parent ID. Each [action](/en/api/action) submits a separate task. Store and query its new `task_id`.
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/action" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "action": "upscale",
+  "task_id": "PARENT_ID",
+  "index": 1
+}'
+```
+
+| action | Parameters |
+| --- | --- |
+| `upscale` | Match the available `type` (`subtle` or `creative`) or `scale` (2 or 4) |
+| `variation` | Select `index` and optionally set `strength` to `subtle` or `strong` |
+| `reroll` | Regenerate with an optional new `prompt`. Omit `index` |
+| `pan` | Set `direction` to `up`, `down`, `left` or `right` |
+| `zoom` | Use a supported `zoom` factor between 1 and 2 |
+| `inpaint` | Send a `mask` starting with `data:image/png;base64,` and an optional `prompt` |
+
+## Zoom out with the unified API
+
+Check that the parent offers this option first. The unified model ID is `midjourney-zoom-out` and the direct action name is `zoom`.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/task/submit" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "midjourney-zoom-out",
+  "input": {
+    "task_id": "PARENT_ID",
+    "index": 1,
+    "zoom": 1.5
+  }
+}'
+```
+
+A child may inherit the parent's speed if you omit `speed`. Review [billing](/en/guides/billing) before overriding it.

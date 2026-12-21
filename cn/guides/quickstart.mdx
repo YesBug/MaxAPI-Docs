@@ -1,0 +1,81 @@
+---
+title: "快速开始"
+description: "用一把 MaxAPI 密钥生成第一张图，拿到任务 ID 和图片地址。"
+icon: "rocket"
+---
+
+<CardGroup cols={2}>
+  <Card title="创建 API 密钥" icon="key" href="https://maxapi.ai/keys">选择可使用 Midjourney 的分组，设置调用额度。</Card>
+  <Card title="查看模型与价格" icon="layer-group" href="https://maxapi.ai/models">核对模型 ID、支持的接口和当前价格。</Card>
+</CardGroup>
+
+## 1. 检查访问权限
+
+登录 [MaxAPI](https://maxapi.ai/sign-in)，确认[钱包](https://maxapi.ai/wallet)有可用额度。打开 Bash 或 Zsh，运行下面的命令并粘贴密钥，输入时屏幕不会显示字符。
+
+```bash
+printf 'MaxAPI key: '
+read -rs MAXAPI_KEY
+export MAXAPI_KEY
+printf '\n'
+```
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/models" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```
+
+在响应的 `data` 数组中找到 `id` 为 `midjourney-imagine` 的条目。如果没有，先检查[密钥和分组](/cn/guides/keys)。
+
+## 2. 提交绘图任务
+
+下面的请求会生成一艘漂在湖面上的蓝色纸船，按所选模型计费。只提交一次，后续用 GET 查询。
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/imagine" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+  "speed": "fast"
+}'
+```
+
+典型的排队响应如下，示例只保留关键字段。
+
+```json
+{"task_id":"TASK_ID","action":"imagine","status":"submitted"}
+```
+
+## 3. 取回图片
+
+将下面的 `TASK_ID` 替换为刚才返回的 `task_id`。如提交时已经返回 `success`，直接读取 `images`。
+
+```bash
+export TASK_ID='TASK_ID'
+```
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/task/$TASK_ID" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```
+
+`submitted` 和 `in_progress` 表示仍需等待。间隔几秒再查，直到 `success` 或 `failure`。成功响应示例中的地址仅作示意。
+
+```json
+{
+  "task_id": "TASK_ID",
+  "action": "imagine",
+  "status": "success",
+  "images": ["https://example.com/boat.png"],
+  "actions": ["upscale", "variation", "video"],
+  "action_options": [{"action": "upscale", "index": 1}]
+}
+```
+
+打开 `images[0]` 查看第一张图片。失败时读取 `fail_reason`，再查[错误排查](/cn/guides/errors)。
+
+<CardGroup cols={2}>
+  <Card title="Python 和 Node.js" icon="terminal" href="/cn/guides/clients">自动轮询并处理超时。</Card>
+  <Card title="让图片动起来" icon="film" href="/cn/guides/video">用任务 ID 生成视频并续写。</Card>
+</CardGroup>

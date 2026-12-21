@@ -1,0 +1,225 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "MaxAPI",
+  "description": "MaxAPI 开发者文档 · API reference and guides for image, video and asynchronous tasks.",
+  "colors": {
+    "primary": "#2867EF",
+    "light": "#79ABFF",
+    "dark": "#1C54CA"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "appearance": {
+    "default": "system"
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": "system"
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "cn",
+        "default": true,
+        "navbar": {
+          "links": [
+            {
+              "label": "模型广场",
+              "href": "https://maxapi.ai/models"
+            },
+            {
+              "label": "控制台",
+              "href": "https://maxapi.ai/dashboard/overview"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "获取 API 密钥",
+            "href": "https://maxapi.ai/keys"
+          }
+        },
+        "tabs": [
+          {
+            "tab": "接入指南",
+            "icon": "book-open",
+            "groups": [
+              {
+                "group": "开始使用",
+                "pages": [
+                  "cn/guides/quickstart",
+                  "cn/guides/keys",
+                  "cn/guides/models"
+                ]
+              },
+              {
+                "group": "Midjourney 工作流",
+                "pages": [
+                  "cn/guides/images",
+                  "cn/guides/actions",
+                  "cn/guides/video",
+                  "cn/guides/tasks"
+                ]
+              },
+              {
+                "group": "集成与运维",
+                "pages": [
+                  "cn/guides/clients",
+                  "cn/guides/billing",
+                  "cn/guides/errors"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API 参考",
+            "icon": "code",
+            "groups": [
+              {
+                "group": "网关",
+                "pages": [
+                  "cn/api/models",
+                  "cn/api/submit",
+                  "cn/api/task"
+                ]
+              },
+              {
+                "group": "Midjourney 绘图",
+                "pages": [
+                  "cn/api/imagine",
+                  "cn/api/upload",
+                  "cn/api/blend",
+                  "cn/api/describe",
+                  "cn/api/shorten",
+                  "cn/api/edit"
+                ]
+              },
+              {
+                "group": "视频与任务",
+                "pages": [
+                  "cn/api/video",
+                  "cn/api/action",
+                  "cn/api/result"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "language": "en",
+        "default": false,
+        "navbar": {
+          "links": [
+            {
+              "label": "Models",
+              "href": "https://maxapi.ai/models"
+            },
+            {
+              "label": "Console",
+              "href": "https://maxapi.ai/dashboard/overview"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Get API key",
+            "href": "https://maxapi.ai/keys"
+          }
+        },
+        "tabs": [
+          {
+            "tab": "Guides",
+            "icon": "book-open",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/guides/quickstart",
+                  "en/guides/keys",
+                  "en/guides/models"
+                ]
+              },
+              {
+                "group": "Midjourney workflows",
+                "pages": [
+                  "en/guides/images",
+                  "en/guides/actions",
+                  "en/guides/video",
+                  "en/guides/tasks"
+                ]
+              },
+              {
+                "group": "Integration",
+                "pages": [
+                  "en/guides/clients",
+                  "en/guides/billing",
+                  "en/guides/errors"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API reference",
+            "icon": "code",
+            "groups": [
+              {
+                "group": "Gateway",
+                "pages": [
+                  "en/api/models",
+                  "en/api/submit",
+                  "en/api/task"
+                ]
+              },
+              {
+                "group": "Midjourney images",
+                "pages": [
+                  "en/api/imagine",
+                  "en/api/upload",
+                  "en/api/blend",
+                  "en/api/describe",
+                  "en/api/shorten",
+                  "en/api/edit"
+                ]
+              },
+              {
+                "group": "Video and tasks",
+                "pages": [
+                  "en/api/video",
+                  "en/api/action",
+                  "en/api/result"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "none"
+    },
+    "url": "full",
+    "examples": {
+      "languages": [
+        "curl",
+        "python",
+        "javascript",
+        "go"
+      ],
+      "autogenerate": true,
+      "defaults": "required",
+      "prefill": true
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "download-spec"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+---
+title: "Pricing, limits and logs"
+description: "Estimate the cost before submission and check the final charge."
+icon: "receipt"
+---
+
+## Before submission
+
+1. Look up the model ID in the [catalog](https://maxapi.ai/models). Check the group and speed tier. For video, check resolution and clip count.
+2. Check your [wallet](https://maxapi.ai/wallet) for available funds and top-up options. A capped key also needs [remaining quota](https://maxapi.ai/keys).
+3. Budget for each follow-up operation. Generating, upscaling and animating an image are three distinct tasks.
+
+## After completion
+
+The gateway may reserve funds at submission. Check the final amount after completion. When available, `usage.amount_usd` is in US dollars. A `settlement_basis` of `precharge` with `units` set to `null` indicates settlement against the reserved amount. Null does not mean zero usage.
+
+| What to check | Where |
+| --- | --- |
+| Task ID, progress and failure details | [Drawing logs](https://maxapi.ai/usage-logs/drawing) |
+| Requests and charges around the same time | [Usage logs](https://maxapi.ai/usage-logs/common) |
+| Top-ups and transactions | [Wallet history](https://maxapi.ai/wallet/history) |
+
+If a request times out and your balance changes, check whether a task was created first. Review refunds for failed tasks before resubmitting. When reporting a problem, include the time, model ID, public task ID and request ID. Remove keys, original images and private URLs.

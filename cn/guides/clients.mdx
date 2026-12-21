@@ -1,0 +1,110 @@
+---
+title: "Python 与 Node.js"
+description: "完成一次统一任务调用，并将现有客户端接入兼容协议。"
+icon: "terminal"
+---
+
+## 运行完整示例
+
+按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`。任选一份示例，每次运行会提交一项计费任务。保存为 `boat.py` 或 `boat.mjs`，执行 `python3 boat.py` 或 `node boat.mjs`（Node.js 18 及以上）。
+
+<CodeGroup>
+```python
+import json
+import os
+import time
+from urllib.request import Request, urlopen
+
+def call(path, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = Request("https://api.maxapi.ai" + path, data=data, headers={
+        "Authorization": "Bearer " + os.environ["MAXAPI_KEY"],
+        "Content-Type": "application/json",
+    })
+    with urlopen(req, timeout=45) as response:
+        return json.load(response)
+
+task = call("/v1/task/submit", {
+    "model": "midjourney-imagine",
+    "input": {"prompt": "A paper boat at sunrise", "speed": "fast"},
+})
+task_id = task["id"]
+print(task_id, flush=True)
+for attempt in range(61):
+    if task["status"] == "completed":
+        print(task["outputs"])
+        break
+    if task["status"] == "failed":
+        raise RuntimeError(task.get("error"))
+    if attempt == 60:
+        raise TimeoutError(task_id)
+    time.sleep(5)
+    task = call("/v1/task/" + task_id)
+```
+
+```javascript
+import { setTimeout as sleep } from "node:timers/promises";
+
+async function call(path, body) {
+  const response = await fetch("https://api.maxapi.ai" + path, {
+    method: body ? "POST" : "GET",
+    headers: {
+      Authorization: "Bearer " + process.env.MAXAPI_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(45000)
+  });
+  if (!response.ok) throw new Error(response.status + " " + await response.text());
+  return response.json();
+}
+
+let task = await call("/v1/task/submit", {
+  model: "midjourney-imagine",
+  input: { prompt: "A paper boat at sunrise", speed: "fast" }
+});
+const id = task.id;
+console.log(id);
+for (let attempt = 0; attempt <= 60; attempt++) {
+  if (task.status === "completed") {
+    console.log(task.outputs);
+    break;
+  }
+  if (task.status === "failed") throw new Error(task.error);
+  if (attempt === 60) throw new Error("Timeout: " + id);
+  await sleep(5000);
+  task = await call("/v1/task/" + id);
+}
+```
+</CodeGroup>
+
+示例每 5 秒查询一次，最多查询 60 次。首次打印的 ID 可用于[继续查询](/cn/api/task)。网络异常时请保留 ID，避免整段重跑。
+
+## 接入其他协议
+
+<Note>以下为网关兼容路径，实际能力由分组和模型决定。只有[模型列表](/cn/api/models)中出现对应模型且支持该协议时才可调用。Midjourney 模型请使用任务接口。</Note>
+
+| 协议 | 路径 | 鉴权 |
+| --- | --- | --- |
+| OpenAI Chat / Responses | `/v1/chat/completions`、`/v1/responses` | Bearer |
+| 向量嵌入 | `/v1/embeddings` | Bearer |
+| Anthropic Messages | `/v1/messages` | `x-api-key`，另传 `anthropic-version` |
+| Gemini | `/v1beta/models/{model}:generateContent` | `x-goog-api-key` |
+
+OpenAI SDK 的 `base_url` 或 `baseURL` 为 `https://api.maxapi.ai/v1`。直接使用 HTTP 时传完整路径。将 `YOUR_CHAT_MODEL` 替换为有权限的对话模型。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_CHAT_MODEL",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello"
+    }
+  ],
+  "stream": false
+}'
+```

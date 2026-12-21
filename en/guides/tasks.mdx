@@ -1,0 +1,54 @@
+---
+title: "Async tasks and callbacks"
+description: "Save the ID on submission and parse the status and result for the query endpoint you use."
+icon: "clock"
+---
+
+## Submit a unified task
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/task/submit" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "midjourney-imagine",
+  "input": {
+    "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+    "speed": "fast"
+  }
+}'
+```
+
+Store the returned `id` as `TASK_ID` and associate it with your application record.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/task/$TASK_ID" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```
+
+## Interpret task status
+
+| Meaning | [Unified task](/en/api/task) | [Direct Midjourney](/en/api/result) |
+| --- | --- | --- |
+| Query path | `/v1/task/{id}` | `/midjourney/task/{id}` |
+| Identifier | `id` | `task_id` |
+| Waiting | `queued` | `submitted` |
+| Running | `in_progress` | `in_progress` |
+| Complete | `completed` | `success` |
+| Failed | `failed`, inspect `error` | `failure`, inspect `fail_reason` |
+| Results | `outputs` | `images`, `videos` or `descriptions` |
+| Finish time (Unix seconds) | `completed_at` | `finished_at` |
+
+HTTP 200 means the request returned successfully. Check the task status before reading results. Upload and describe requests can finish during submission.
+
+## Poll reliably
+
+- Check every few seconds. Back off on HTTP 429 and respect `Retry-After` if present.
+- Limit local waiting time. Keep the ID so you can resume polling after a timeout.
+- If submission disconnects, check [drawing logs](https://maxapi.ai/usage-logs/drawing) before repeating a POST that could incur another charge.
+
+## Receive callbacks
+
+When enabled, use top-level `callback_url` for unified requests or `notify_hook` for direct requests. Supply a public HTTPS endpoint that accepts JSON POST requests without redirecting. Use only one field.
+
+Deduplicate by task ID and return 2xx promptly. Before fulfilling orders or releasing assets, query the task with your own key to confirm its state. Fall back to polling if needed. For `invalid_or_disabled_callback`, verify the URL and callback availability.

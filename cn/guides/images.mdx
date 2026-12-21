@@ -1,0 +1,53 @@
+---
+title: "参考图与图像编辑"
+description: "从现有素材出发，选择参考图、融合、反推或编辑。"
+icon: "images"
+---
+
+## 准备素材
+
+`image` 接受单张图片，`images` 接受数组。传入服务可读取的 HTTPS 链接，或完整的 `data:image/png;base64,...`。单个内嵌图片解码后最多 20 MiB。示例里的 `example.com` 地址需要换成自己的素材。
+
+| 目的 | 接口 | 参数 | 成功结果 |
+| --- | --- | --- | --- |
+| 先取得图片地址 | [上传](/cn/api/upload) | `images`，1–5 张 | `images` |
+| 用文字引导画面 | [绘图](/cn/api/imagine) | `prompt`，可加最多 5 张 `images` | `images` |
+| 从图中提取描述 | [反推](/cn/api/describe) | `image`，可加 `language: "zh"` | `descriptions` |
+| 简化文字 | [精简](/cn/api/shorten) | `prompt` | `descriptions` |
+
+## 融合两张图
+
+[融合](/cn/api/blend)接受 2–5 张图片。`dimensions` 可选 `LANDSCAPE`、`PORTRAIT` 或默认的 `SQUARE`。需要同时提供文字要求时，改用文生图的 `images` 参数。
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/blend" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "images": [
+    "https://example.com/boat.png",
+    "https://example.com/lake.jpg"
+  ],
+  "dimensions": "LANDSCAPE"
+}'
+```
+
+## 改变画面
+
+[编辑](/cn/api/edit)接收一张原图和对目标画面的描述。示例将湖面换成蓝调时刻并在岸边增加灯笼。
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/edit" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "image": "https://example.com/boat.png",
+  "prompt": "The same paper boat at blue hour, lanterns on the shore"
+}'
+```
+
+只更改局部时，先检查父任务是否支持 [inpaint](/cn/guides/actions)。如果[查询](/cn/api/result)已返回 `success`，立即保存需要的结果。
+
+## 选择版本与画质
+
+将版本写在提示词中，例如 `--v 7` 或 `--v 8.2`。`--draft` 与 `--hd` 不能同时使用。V7 可用 `--q 1`、`--q 2`、`--q 4`，草稿模式仅用 `--q 1`。V8 系列和 V9 请省略 `--q`。具体版本取决于当前服务支持。

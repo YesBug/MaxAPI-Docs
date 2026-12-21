@@ -1,0 +1,51 @@
+---
+title: "Models and endpoints"
+description: "Choose a request format and use the exact model ID for your integration."
+icon: "layer-group"
+---
+
+The [catalog](https://maxapi.ai/models) lists public offerings and rates. [List models](/en/api/models) shows models visible to the current key. Check both before integrating.
+
+## Choose a request format
+
+| Use case | Submit | Result |
+| --- | --- | --- |
+| Direct drawing | [Generate images](/en/api/imagine) with top-level fields | `task_id` → `images` |
+| One queue for multiple tasks | [Submit a task](/en/api/submit) with `model` and `input` | `id` → `outputs` |
+| Existing MJ client | `POST /mj/submit/imagine` with native parameters | `result` → `GET /mj/task/{id}/fetch` |
+
+## Midjourney model directory
+
+| Model ID | Direct endpoint | action |
+| --- | --- | --- |
+| `midjourney-imagine` | [`/midjourney/imagine`](/en/api/imagine) | — |
+| `midjourney-upload` | [`/midjourney/upload`](/en/api/upload) | — |
+| `midjourney-blend` | [`/midjourney/blend`](/en/api/blend) | — |
+| `midjourney-describe` | [`/midjourney/describe`](/en/api/describe) | — |
+| `midjourney-shorten` | [`/midjourney/shorten`](/en/api/shorten) | — |
+| `midjourney-edit` | [`/midjourney/edit`](/en/api/edit) | — |
+| `midjourney-video` | [`/midjourney/video`](/en/api/video) | — |
+| `midjourney-upscale` | [`/midjourney/action`](/en/api/action) | `upscale` |
+| `midjourney-variation` | [`/midjourney/action`](/en/api/action) | `variation` |
+| `midjourney-reroll` | [`/midjourney/action`](/en/api/action) | `reroll` |
+| `midjourney-pan` | [`/midjourney/action`](/en/api/action) | `pan` |
+| `midjourney-zoom-out` | [`/midjourney/action`](/en/api/action) | `zoom` |
+| `midjourney-inpaint` | [`/midjourney/action`](/en/api/action) | `inpaint` |
+| `midjourney-video-extend` | [`/midjourney/action`](/en/api/action) | `video-extend` |
+
+<Note>Resolve direct paths against `https://api.maxapi.ai`. Use a base with `/v1` for OpenAI-compatible SDKs. Check [protocol support](/en/guides/clients) first.</Note>
+
+## Migrate a native MJ client
+
+This native example uses `Authorization: Bearer`. Preserve native field names. On acceptance, query the ID in `result` and inspect `status`, `imageUrl` and `buttons`.
+
+```bash
+curl -sS "https://api.maxapi.ai/mj/submit/imagine" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+}'
+```
+
+For native buttons, send `taskId` and the returned `customId` to `POST /mj/submit/action`. New integrations can [run actions](/en/guides/actions) by name and position instead.

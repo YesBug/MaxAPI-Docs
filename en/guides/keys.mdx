@@ -1,0 +1,32 @@
+---
+title: "API keys and groups"
+description: "Grant your backend access and limit each application's scope."
+icon: "key"
+---
+
+## Create a key
+
+1. Open [API keys](https://maxapi.ai/keys) and create a named key, such as `studio-staging`.
+2. Choose a group with access to your model. For Midjourney, look for `midjourney` or another eligible group on your account.
+3. Set a budget and expiration. If you enable model restrictions, allow each model in the workflow. Drawing and upscaling require both `midjourney-imagine` and `midjourney-upscale`.
+4. Store the entire key in a server-side secret manager and inject it as `MAXAPI_KEY`. See the [quickstart](/en/guides/quickstart) for a temporary shell setup.
+
+## Send a request
+
+Use `https://api.maxapi.ai` as the host. Send the Bearer key on every request and include the JSON content type for POST requests.
+
+```text
+Authorization: Bearer YOUR_MAXAPI_KEY
+Content-Type: application/json
+```
+
+<Warning>Keep keys out of browser code, mobile apps, URLs and public repositories. If exposed, disable and replace the key immediately. Review [usage logs](https://maxapi.ai/usage-logs/common) for unexpected requests.</Warning>
+
+## Verify the group
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/models" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```
+
+For HTTP 401, check for a placeholder or account login credential. If a model is missing, compare your key's group and model restrictions with the [catalog](https://maxapi.ai/models). Use the original key for task queries whenever possible.

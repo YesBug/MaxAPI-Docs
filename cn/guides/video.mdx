@@ -1,0 +1,54 @@
+---
+title: "图生视频与续写"
+description: "从绘图结果制作一段短片，再选择其中一个片段继续生成。"
+icon: "film"
+---
+
+## 生成第一段视频
+
+将 `IMAGE_TASK_ID` 换成成功的图片任务 ID。示例选取第一张图，生成一个 480p 片段。
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/video" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "task_id": "IMAGE_TASK_ID",
+  "index": 1,
+  "prompt": "The boat drifts slowly to the right",
+  "motion": "low",
+  "resolution": "480p",
+  "batch_size": 1,
+  "speed": "fast"
+}'
+```
+
+有自己的图片时，把 `task_id` 和 `index` 同时移除，改传 `image` 链接。不要混用这两种来源。
+
+| 参数 | 可选值 |
+| --- | --- |
+| `motion` | `low`（默认）或 `high` |
+| `resolution` | `480p` 或 `720p` |
+| `batch_size` | 整数 1、2 或 4 |
+| `speed` | `fast` 或 `turbo`，视频不支持 `relax` |
+| `loop`、`end_image` | 设 `loop: true` 时不能指定尾帧 |
+
+## 续写片段
+
+[查询视频任务](/cn/api/result)，检查 `videos` 数组和 `actions`。当操作中包含 `video-extend` 时，将 `VIDEO_TASK_ID` 换成**视频任务**的 ID。若只返回一个片段，`index` 只能填 1。
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/action" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "action": "video-extend",
+  "task_id": "VIDEO_TASK_ID",
+  "index": 1,
+  "motion": "low",
+  "batch_size": 1,
+  "speed": "fast"
+}'
+```
+
+续写不接受 `end_image` 和 `loop`。用新的 `task_id` 查询，成功后保存 `videos` 中的链接。使用统一接口时，模型为 `midjourney-video` 和 `midjourney-video-extend`，结果均在 `outputs` 中。

@@ -1,0 +1,54 @@
+---
+title: "Generate and extend video"
+description: "Animate a drawing, then choose a returned clip for an extension."
+icon: "film"
+---
+
+## Generate a clip
+
+Replace `IMAGE_TASK_ID` with a successful image task ID. This example animates the first image into one 480p clip.
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/video" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "task_id": "IMAGE_TASK_ID",
+  "index": 1,
+  "prompt": "The boat drifts slowly to the right",
+  "motion": "low",
+  "resolution": "480p",
+  "batch_size": 1,
+  "speed": "fast"
+}'
+```
+
+To start from your own asset, remove both `task_id` and `index` and supply an `image` URL. Use only one source.
+
+| Parameter | Values |
+| --- | --- |
+| `motion` | `low` (default) or `high` |
+| `resolution` | `480p` or `720p` |
+| `batch_size` | Integer 1, 2 or 4 |
+| `speed` | `fast` or `turbo`. Video excludes `relax` |
+| `loop`, `end_image` | Omit the end frame when `loop: true` |
+
+## Extend a clip
+
+[Retrieve the video task](/en/api/result) and inspect `videos` and `actions`. If `video-extend` is available, replace `VIDEO_TASK_ID` with the **video task** ID. If you received one clip, the only valid `index` is 1.
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/action" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "action": "video-extend",
+  "task_id": "VIDEO_TASK_ID",
+  "index": 1,
+  "motion": "low",
+  "batch_size": 1,
+  "speed": "fast"
+}'
+```
+
+Omit `end_image` and `loop` for extensions. Poll the new `task_id` and save the URLs in `videos`. The unified models are `midjourney-video` and `midjourney-video-extend`. Both return `outputs`.

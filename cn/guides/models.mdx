@@ -1,0 +1,51 @@
+---
+title: "模型与接口选择"
+description: "根据调用方式选择路径，避免把模型 ID 当作接口地址。"
+icon: "layer-group"
+---
+
+[模型广场](https://maxapi.ai/models)展示公开模型与价格。[列出模型](/cn/api/models)返回当前密钥的可见模型。开发前先核对两者，并使用完整的模型 ID。
+
+## 选择调用方式
+
+| 使用场景 | 提交 | 结果 |
+| --- | --- | --- |
+| 直接接入绘图 | [文生图](/cn/api/imagine)，参数放在请求体顶层 | `task_id` → `images` |
+| 统一管理多种任务 | [统一提交](/cn/api/submit)，传入 `model` 和 `input` | `id` → `outputs` |
+| 复用已有 MJ 客户端 | `POST /mj/submit/imagine`，沿用原生参数 | `result` → `GET /mj/task/{id}/fetch` |
+
+## Midjourney 模型对照
+
+| 模型 ID | 直接接口 | action |
+| --- | --- | --- |
+| `midjourney-imagine` | [`/midjourney/imagine`](/cn/api/imagine) | — |
+| `midjourney-upload` | [`/midjourney/upload`](/cn/api/upload) | — |
+| `midjourney-blend` | [`/midjourney/blend`](/cn/api/blend) | — |
+| `midjourney-describe` | [`/midjourney/describe`](/cn/api/describe) | — |
+| `midjourney-shorten` | [`/midjourney/shorten`](/cn/api/shorten) | — |
+| `midjourney-edit` | [`/midjourney/edit`](/cn/api/edit) | — |
+| `midjourney-video` | [`/midjourney/video`](/cn/api/video) | — |
+| `midjourney-upscale` | [`/midjourney/action`](/cn/api/action) | `upscale` |
+| `midjourney-variation` | [`/midjourney/action`](/cn/api/action) | `variation` |
+| `midjourney-reroll` | [`/midjourney/action`](/cn/api/action) | `reroll` |
+| `midjourney-pan` | [`/midjourney/action`](/cn/api/action) | `pan` |
+| `midjourney-zoom-out` | [`/midjourney/action`](/cn/api/action) | `zoom` |
+| `midjourney-inpaint` | [`/midjourney/action`](/cn/api/action) | `inpaint` |
+| `midjourney-video-extend` | [`/midjourney/action`](/cn/api/action) | `video-extend` |
+
+<Note>以上直接接口相对于 `https://api.maxapi.ai`。配置 OpenAI 兼容 SDK 时才使用带 `/v1` 的基础地址。请先检查[协议支持](/cn/guides/clients)。</Note>
+
+## 迁移原生 MJ 客户端
+
+原生绘图示例使用 `Authorization: Bearer`。保留原生字段名，接受任务后用 `result` 中的 ID 查询。结果中查看 `status`、`imageUrl` 和 `buttons`。
+
+```bash
+curl -sS "https://api.maxapi.ai/mj/submit/imagine" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+}'
+```
+
+原生按钮操作使用 `POST /mj/submit/action`，传 `taskId` 和按钮返回的 `customId`。新项目可用[后续操作](/cn/guides/actions)，直接选择动作和序号。

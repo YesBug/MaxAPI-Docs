@@ -1,0 +1,110 @@
+---
+title: "Python and Node.js"
+description: "Run a complete task and configure clients that use compatible protocols."
+icon: "terminal"
+---
+
+## Run an example
+
+Set `MAXAPI_KEY` as shown in the [quickstart](/en/guides/quickstart). Choose one example. Each run submits a billable task. Save it as `boat.py` or `boat.mjs` and run `python3 boat.py` or `node boat.mjs` (Node.js 18 or later).
+
+<CodeGroup>
+```python
+import json
+import os
+import time
+from urllib.request import Request, urlopen
+
+def call(path, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = Request("https://api.maxapi.ai" + path, data=data, headers={
+        "Authorization": "Bearer " + os.environ["MAXAPI_KEY"],
+        "Content-Type": "application/json",
+    })
+    with urlopen(req, timeout=45) as response:
+        return json.load(response)
+
+task = call("/v1/task/submit", {
+    "model": "midjourney-imagine",
+    "input": {"prompt": "A paper boat at sunrise", "speed": "fast"},
+})
+task_id = task["id"]
+print(task_id, flush=True)
+for attempt in range(61):
+    if task["status"] == "completed":
+        print(task["outputs"])
+        break
+    if task["status"] == "failed":
+        raise RuntimeError(task.get("error"))
+    if attempt == 60:
+        raise TimeoutError(task_id)
+    time.sleep(5)
+    task = call("/v1/task/" + task_id)
+```
+
+```javascript
+import { setTimeout as sleep } from "node:timers/promises";
+
+async function call(path, body) {
+  const response = await fetch("https://api.maxapi.ai" + path, {
+    method: body ? "POST" : "GET",
+    headers: {
+      Authorization: "Bearer " + process.env.MAXAPI_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(45000)
+  });
+  if (!response.ok) throw new Error(response.status + " " + await response.text());
+  return response.json();
+}
+
+let task = await call("/v1/task/submit", {
+  model: "midjourney-imagine",
+  input: { prompt: "A paper boat at sunrise", speed: "fast" }
+});
+const id = task.id;
+console.log(id);
+for (let attempt = 0; attempt <= 60; attempt++) {
+  if (task.status === "completed") {
+    console.log(task.outputs);
+    break;
+  }
+  if (task.status === "failed") throw new Error(task.error);
+  if (attempt === 60) throw new Error("Timeout: " + id);
+  await sleep(5000);
+  task = await call("/v1/task/" + id);
+}
+```
+</CodeGroup>
+
+Each example checks every five seconds for up to 60 queries. Use the printed ID to [resume polling](/en/api/task) after a timeout or network error. Rerunning the entire program submits another task.
+
+## Other protocols
+
+<Note>Gateway compatibility depends on your model and group. Check the [model list](/en/api/models) and the model's supported endpoints first. Use the task API for Midjourney models.</Note>
+
+| Protocol | Path | Authentication |
+| --- | --- | --- |
+| OpenAI Chat / Responses | `/v1/chat/completions`, `/v1/responses` | Bearer |
+| Embeddings | `/v1/embeddings` | Bearer |
+| Anthropic Messages | `/v1/messages` | `x-api-key` with `anthropic-version` |
+| Gemini | `/v1beta/models/{model}:generateContent` | `x-goog-api-key` |
+
+Set the OpenAI SDK's `base_url` or `baseURL` to `https://api.maxapi.ai/v1`. For HTTP requests, use the full path. Replace `YOUR_CHAT_MODEL` with an eligible chat model.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_CHAT_MODEL",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello"
+    }
+  ],
+  "stream": false
+}'
+```

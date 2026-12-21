@@ -1,0 +1,2666 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MaxAPI 开发者接口",
+    "version": "0.7.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.maxapi.ai"
+    }
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "paths": {
+    "/v1/models": {
+      "get": {
+        "operationId": "models",
+        "summary": "列出模型",
+        "description": "检查当前密钥能看到哪些模型。复制 data 中的 id。",
+        "responses": {
+          "200": {
+            "description": "可用模型。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Models"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/task/submit": {
+      "post": {
+        "operationId": "submit",
+        "summary": "提交统一任务",
+        "description": "选择一个模型，在 input 中传参。返回 id，供统一查询使用。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResult"
+                },
+                "example": {
+                  "id": "TASK_ID",
+                  "status": "queued"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/task/{id}": {
+      "get": {
+        "operationId": "task",
+        "summary": "查询统一任务",
+        "description": "完成时读取 outputs，失败时读取 error。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResult"
+                },
+                "example": {
+                  "id": "TASK_ID",
+                  "status": "completed",
+                  "outputs": [
+                    "https://example.com/boat.png"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "公开任务 ID。",
+              "example": "TASK_ID"
+            }
+          }
+        ]
+      }
+    },
+    "/midjourney/imagine": {
+      "post": {
+        "operationId": "imagine",
+        "summary": "文生图",
+        "description": "用提示词生成图像。可附加最多 5 张参考图。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "imagine"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImagineRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/upload": {
+      "post": {
+        "operationId": "upload",
+        "summary": "上传图片",
+        "description": "传入 1 至 5 张图，成功后读取 images。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "upload"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/blend": {
+      "post": {
+        "operationId": "blend",
+        "summary": "融合图片",
+        "description": "融合 2 至 5 张图片。不要附加 prompt。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "blend"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlendRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/describe": {
+      "post": {
+        "operationId": "describe",
+        "summary": "图片反推",
+        "description": "可能直接返回 descriptions，也可能返回需要继续查询的任务。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "describe"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DescribeRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/shorten": {
+      "post": {
+        "operationId": "shorten",
+        "summary": "精简提示词",
+        "description": "提交原提示词，成功后读取 descriptions。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "shorten"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShortenRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/edit": {
+      "post": {
+        "operationId": "edit",
+        "summary": "编辑图片",
+        "description": "输入原图和目标画面描述。局部重绘请使用后续操作接口。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "edit"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/video": {
+      "post": {
+        "operationId": "video",
+        "summary": "生成视频",
+        "description": "传入 image 或使用已完成任务的 task_id 和 index。示例地址须替换。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "video"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoRequest"
+              },
+              "example": {
+                "image": "https://example.com/boat.png",
+                "motion": "low",
+                "batch_size": 1,
+                "speed": "fast",
+                "resolution": "480p"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/action": {
+      "post": {
+        "operationId": "action",
+        "summary": "执行后续操作",
+        "description": "先查父任务的 actions 和 action_options。按所选操作传参，保存新的 task_id。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "submitted",
+                  "action": "upscale"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/midjourney/task/{id}": {
+      "get": {
+        "operationId": "result",
+        "summary": "查询绘图与视频任务",
+        "description": "成功后按操作读取 images、videos 或 descriptions。",
+        "responses": {
+          "200": {
+            "description": "读取 status 判断任务是否完成。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectResult"
+                },
+                "example": {
+                  "task_id": "TASK_ID",
+                  "status": "success",
+                  "action": "imagine",
+                  "images": [
+                    "https://example.com/boat.png"
+                  ],
+                  "actions": [
+                    "upscale",
+                    "video"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "检查 HTTP 状态和错误信息。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "公开任务 ID。",
+              "example": "TASK_ID"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "ImagineInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "images": {
+            "type": "array",
+            "description": "图片 URL 或 data URI 数组。",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ]
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "选择绘图机器人。",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "ImagineRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "images": {
+            "type": "array",
+            "description": "图片 URL 或 data URI 数组。",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ]
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "选择绘图机器人。",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "UploadInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "图片 URL 或 data URI 数组。",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ],
+            "minItems": 1
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "UploadRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "图片 URL 或 data URI 数组。",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ],
+            "minItems": 1
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "BlendInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "图片 URL 或 data URI 数组。",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ],
+            "minItems": 2
+          },
+          "dimensions": {
+            "type": "string",
+            "description": "画幅。",
+            "enum": [
+              "SQUARE",
+              "PORTRAIT",
+              "LANDSCAPE"
+            ],
+            "default": "SQUARE"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "选择绘图机器人。",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "BlendRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "图片 URL 或 data URI 数组。",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "example": [
+              "https://example.com/boat.png",
+              "https://example.com/lake.png"
+            ],
+            "minItems": 2
+          },
+          "dimensions": {
+            "type": "string",
+            "description": "画幅。",
+            "enum": [
+              "SQUARE",
+              "PORTRAIT",
+              "LANDSCAPE"
+            ],
+            "default": "SQUARE"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "选择绘图机器人。",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "DescribeInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。",
+            "example": "https://example.com/boat.png"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "选择绘图机器人。",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "language": {
+            "type": "string",
+            "description": "描述语言。",
+            "enum": [
+              "zh",
+              "zh_cn",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "additionalProperties": false
+      },
+      "DescribeRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。",
+            "example": "https://example.com/boat.png"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "选择绘图机器人。",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "language": {
+            "type": "string",
+            "description": "描述语言。",
+            "enum": [
+              "zh",
+              "zh_cn",
+              "en"
+            ]
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "additionalProperties": false
+      },
+      "ShortenInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "选择绘图机器人。",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "ShortenRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "bot_type": {
+            "type": "string",
+            "description": "选择绘图机器人。",
+            "enum": [
+              "mj",
+              "niji"
+            ],
+            "example": "mj"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "EditInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。",
+            "example": "https://example.com/boat.png"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "image",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "EditRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。",
+            "example": "https://example.com/boat.png"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "image",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "VideoInput": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。",
+            "example": "https://example.com/boat.png"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "index": {
+            "type": "integer",
+            "description": "从 1 开始，须对应实际结果。",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "end_image": {
+            "type": "string",
+            "description": "可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。",
+            "example": "https://example.com/boat.png"
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "循环视频，不能与 end_image 同用。"
+          },
+          "motion": {
+            "type": "string",
+            "description": "运动幅度。",
+            "enum": [
+              "low",
+              "high"
+            ],
+            "default": "low"
+          },
+          "batch_size": {
+            "type": "integer",
+            "description": "生成片段数。",
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "example": 1
+          },
+          "resolution": {
+            "type": "string",
+            "description": "视频分辨率。",
+            "enum": [
+              "480p",
+              "720p"
+            ],
+            "example": "480p"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "image"
+            ],
+            "not": {
+              "required": [
+                "index"
+              ]
+            }
+          },
+          {
+            "required": [
+              "task_id"
+            ]
+          }
+        ]
+      },
+      "VideoRequest": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "image": {
+            "type": "string",
+            "description": "可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。",
+            "example": "https://example.com/boat.png"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "index": {
+            "type": "integer",
+            "description": "从 1 开始，须对应实际结果。",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "end_image": {
+            "type": "string",
+            "description": "可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。",
+            "example": "https://example.com/boat.png"
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "循环视频，不能与 end_image 同用。"
+          },
+          "motion": {
+            "type": "string",
+            "description": "运动幅度。",
+            "enum": [
+              "low",
+              "high"
+            ],
+            "default": "low"
+          },
+          "batch_size": {
+            "type": "integer",
+            "description": "生成片段数。",
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "example": 1
+          },
+          "resolution": {
+            "type": "string",
+            "description": "视频分辨率。",
+            "enum": [
+              "480p",
+              "720p"
+            ],
+            "example": "480p"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          },
+          "notify_hook": {
+            "type": "string",
+            "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "image"
+            ],
+            "not": {
+              "required": [
+                "index"
+              ]
+            }
+          },
+          {
+            "required": [
+              "task_id"
+            ]
+          }
+        ]
+      },
+      "UpscaleInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "从 1 开始，须对应实际结果。",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "type": {
+            "type": "string",
+            "description": "按可用选项选择风格。",
+            "enum": [
+              "subtle",
+              "creative"
+            ]
+          },
+          "scale": {
+            "type": "integer",
+            "description": "按可用选项选择倍数。",
+            "enum": [
+              2,
+              4
+            ]
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "VariationInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "从 1 开始，须对应实际结果。",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "strength": {
+            "type": "string",
+            "description": "变化强度。",
+            "enum": [
+              "strong",
+              "subtle"
+            ]
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "RerollInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "PanInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "从 1 开始，须对应实际结果。",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "direction": {
+            "type": "string",
+            "description": "扩展方向。",
+            "enum": [
+              "left",
+              "right",
+              "up",
+              "down"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id",
+          "direction"
+        ],
+        "additionalProperties": false
+      },
+      "ZoomInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "从 1 开始，须对应实际结果。",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "zoom": {
+            "type": "number",
+            "description": "按父任务可用选项缩小主体。",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "InpaintInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "从 1 开始，须对应实际结果。",
+            "minimum": 1,
+            "maximum": 24,
+            "example": 1
+          },
+          "mask": {
+            "type": "string",
+            "description": "PNG 遮罩的 data URI。",
+            "pattern": "^data:image/png;base64,"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id",
+          "mask"
+        ],
+        "additionalProperties": false
+      },
+      "VideoExtendInput": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "父任务成功后返回的公开 ID。",
+            "example": "TASK_ID"
+          },
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "index": {
+            "type": "integer",
+            "description": "从 1 开始，须对应实际结果。",
+            "minimum": 1,
+            "maximum": 4,
+            "example": 1
+          },
+          "motion": {
+            "type": "string",
+            "description": "运动幅度。",
+            "enum": [
+              "low",
+              "high"
+            ],
+            "default": "low"
+          },
+          "batch_size": {
+            "type": "integer",
+            "description": "生成片段数。",
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "example": 1
+          },
+          "resolution": {
+            "type": "string",
+            "description": "视频分辨率。",
+            "enum": [
+              "480p",
+              "720p"
+            ],
+            "example": "480p"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "提示词，最多 6000 个字符。",
+            "minLength": 1,
+            "maxLength": 6000,
+            "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "ActionRequest": {
+        "oneOf": [
+          {
+            "title": "upscale",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "upscale"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "父任务成功后返回的公开 ID。",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "绘图速度。视频不接受 relax。",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "从 1 开始，须对应实际结果。",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "type": {
+                "type": "string",
+                "description": "按可用选项选择风格。",
+                "enum": [
+                  "subtle",
+                  "creative"
+                ]
+              },
+              "scale": {
+                "type": "integer",
+                "description": "按可用选项选择倍数。",
+                "enum": [
+                  2,
+                  4
+                ]
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "variation",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "variation"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "父任务成功后返回的公开 ID。",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "绘图速度。视频不接受 relax。",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "从 1 开始，须对应实际结果。",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "strength": {
+                "type": "string",
+                "description": "变化强度。",
+                "enum": [
+                  "strong",
+                  "subtle"
+                ]
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "reroll",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "reroll"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "父任务成功后返回的公开 ID。",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "绘图速度。视频不接受 relax。",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "提示词，最多 6000 个字符。",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "pan",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "pan"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "父任务成功后返回的公开 ID。",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "绘图速度。视频不接受 relax。",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "从 1 开始，须对应实际结果。",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "direction": {
+                "type": "string",
+                "description": "扩展方向。",
+                "enum": [
+                  "left",
+                  "right",
+                  "up",
+                  "down"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "description": "提示词，最多 6000 个字符。",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id",
+              "direction"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "zoom",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "zoom"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "父任务成功后返回的公开 ID。",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "绘图速度。视频不接受 relax。",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "从 1 开始，须对应实际结果。",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "zoom": {
+                "type": "number",
+                "description": "按父任务可用选项缩小主体。",
+                "minimum": 1,
+                "maximum": 2
+              },
+              "prompt": {
+                "type": "string",
+                "description": "提示词，最多 6000 个字符。",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "inpaint",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "inpaint"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "父任务成功后返回的公开 ID。",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "绘图速度。视频不接受 relax。",
+                "enum": [
+                  "fast",
+                  "relax",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "从 1 开始，须对应实际结果。",
+                "minimum": 1,
+                "maximum": 24,
+                "example": 1
+              },
+              "mask": {
+                "type": "string",
+                "description": "PNG 遮罩的 data URI。",
+                "pattern": "^data:image/png;base64,"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "提示词，最多 6000 个字符。",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id",
+              "mask"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "video-extend",
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "video-extend"
+                ]
+              },
+              "task_id": {
+                "type": "string",
+                "description": "父任务成功后返回的公开 ID。",
+                "example": "TASK_ID"
+              },
+              "speed": {
+                "type": "string",
+                "description": "绘图速度。视频不接受 relax。",
+                "enum": [
+                  "fast",
+                  "turbo"
+                ],
+                "example": "fast"
+              },
+              "index": {
+                "type": "integer",
+                "description": "从 1 开始，须对应实际结果。",
+                "minimum": 1,
+                "maximum": 4,
+                "example": 1
+              },
+              "motion": {
+                "type": "string",
+                "description": "运动幅度。",
+                "enum": [
+                  "low",
+                  "high"
+                ],
+                "default": "low"
+              },
+              "batch_size": {
+                "type": "integer",
+                "description": "生成片段数。",
+                "enum": [
+                  1,
+                  2,
+                  4
+                ],
+                "example": 1
+              },
+              "resolution": {
+                "type": "string",
+                "description": "视频分辨率。",
+                "enum": [
+                  "480p",
+                  "720p"
+                ],
+                "example": "480p"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "提示词，最多 6000 个字符。",
+                "minLength": 1,
+                "maxLength": 6000,
+                "example": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
+              },
+              "notify_hook": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "action",
+              "task_id"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "example": {
+          "action": "upscale",
+          "task_id": "TASK_ID",
+          "index": 1
+        }
+      },
+      "SubmitRequest": {
+        "oneOf": [
+          {
+            "title": "midjourney-imagine",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-imagine"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ImagineInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-upload",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-upload"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/UploadInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-blend",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-blend"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/BlendInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-describe",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-describe"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/DescribeInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-shorten",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-shorten"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ShortenInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-edit",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-edit"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/EditInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-video",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-video"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/VideoInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-upscale",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-upscale"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/UpscaleInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-variation",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-variation"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/VariationInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-reroll",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-reroll"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/RerollInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-pan",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-pan"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/PanInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-zoom-out",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-zoom-out"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ZoomInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-inpaint",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-inpaint"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/InpaintInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "midjourney-video-extend",
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "midjourney-video-extend"
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/VideoExtendInput"
+              },
+              "callback_url": {
+                "type": "string",
+                "description": "仅在启用回调时填写可公开访问的 HTTPS 地址。",
+                "format": "uri",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "model",
+              "input"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "example": {
+          "model": "midjourney-imagine",
+          "input": {
+            "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+            "speed": "fast"
+          }
+        }
+      },
+      "Models": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "example": "list"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "调用时使用的模型 ID。",
+                  "example": "midjourney-imagine"
+                },
+                "object": {
+                  "type": "string",
+                  "example": "model"
+                }
+              }
+            }
+          }
+        }
+      },
+      "DirectResult": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "公开任务 ID。",
+            "example": "TASK_ID"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "in_progress",
+              "success",
+              "failure"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "speed": {
+            "type": "string",
+            "description": "绘图速度。视频不接受 relax。",
+            "enum": [
+              "fast",
+              "relax",
+              "turbo"
+            ],
+            "example": "fast"
+          },
+          "images": {
+            "type": "array",
+            "description": "图片地址。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "videos": {
+            "type": "array",
+            "description": "视频地址。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "descriptions": {
+            "type": "array",
+            "description": "描述或精简文本。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "finished_at": {
+            "type": "integer",
+            "description": "结束时间，Unix 秒。",
+            "format": "int64"
+          },
+          "fail_reason": {
+            "type": "string",
+            "description": "失败原因。"
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "创建时间，Unix 秒。",
+            "format": "int64"
+          },
+          "actions": {
+            "type": "array",
+            "description": "该结果可用的后续操作。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action_options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "scale": {
+                  "type": "integer"
+                },
+                "strength": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "zoom": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "amount_usd": {
+                "type": "number",
+                "description": "计费金额，美元。"
+              },
+              "units": {
+                "type": "number",
+                "nullable": true
+              },
+              "settlement_basis": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "task_id",
+          "status"
+        ]
+      },
+      "TaskResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "公开任务 ID。",
+            "example": "TASK_ID"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress",
+              "completed",
+              "failed"
+            ]
+          },
+          "outputs": {
+            "type": "array",
+            "description": "按顺序返回的链接或文本。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "completed_at": {
+            "type": "integer",
+            "description": "结束时间，Unix 秒。",
+            "format": "int64"
+          },
+          "error": {
+            "type": "string",
+            "description": "失败原因。"
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "创建时间，Unix 秒。",
+            "format": "int64"
+          },
+          "actions": {
+            "type": "array",
+            "description": "该结果可用的后续操作。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action_options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "scale": {
+                  "type": "integer"
+                },
+                "strength": {
+                  "type": "string"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "zoom": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "amount_usd": {
+                "type": "number",
+                "description": "计费金额，美元。"
+              },
+              "units": {
+                "type": "number",
+                "nullable": true
+              },
+              "settlement_basis": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "Failure": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
