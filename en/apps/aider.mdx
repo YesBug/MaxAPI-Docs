@@ -1,0 +1,17 @@
+---
+title: "Aider"
+description: "Configure an OpenAI-compatible coding model."
+---
+
+Set `MAXAPI_KEY` using the [quickstart](/en/guides/quickstart). Replace `YOUR_MODEL_ID` with an authorized model supporting the required protocol.
+
+Start Aider in a test project. The `openai/` prefix selects the client adapter.
+
+```bash
+export OPENAI_API_KEY="$MAXAPI_KEY"
+aider --openai-api-base https://api.maxapi.ai/v1 --model openai/YOUR_MODEL_ID
+```
+
+Start with `/ask` to explain a file. If you configured a weak model or editor model, verify access to those IDs too.
+
+[Client configuration reference](https://aider.chat/docs/config/options.html)

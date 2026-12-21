@@ -1,0 +1,22 @@
+---
+title: "Usage and exports"
+description: "Check a key budget and locate an individual request."
+---
+
+## Inspect a key
+
+Use the model key itself with the [usage endpoint](/en/api/quota). Keep the trailing slash.
+
+```bash
+curl -sS "https://api.maxapi.ai/api/usage/token/" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```
+
+Check `code` and `data`. An `unlimited_quota` flag only removes the key-level cap. `total_available` and `total_used` are quota units, not dollar amounts. `expires_at` of zero means no expiration. `user_quota` appears only when account quota queries are permitted for the key.
+
+## Reconcile a call
+
+1. Record the timestamp, model, key name and `x-max-api-request-id` header.
+2. Narrow the time window in [usage logs](https://maxapi.ai/usage-logs/common). Filter by request ID or model and compare input, output, caching, charges and provider.
+3. Match async drawings by task ID in [drawing logs](https://maxapi.ai/usage-logs/drawing). Find top-ups and invoices in [history](https://maxapi.ai/wallet/history).
+4. Export filtered records within the allowed date range. For automatic reports, use a [read-only token](/en/account/api-reference).

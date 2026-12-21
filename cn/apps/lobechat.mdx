@@ -1,0 +1,20 @@
+---
+title: "LobeChat"
+description: "使用 MaxAPI 密钥与已开放的兼容模型。"
+---
+
+## 设置连接
+
+先[核对模型协议](/cn/guides/text)。在当前版本支持自定义端点时，按以下方式配置。
+
+在模型服务设置中选择可自定义代理地址的 OpenAI 兼容供应商，添加模型。
+
+- **API Proxy Address** 填 `https://api.maxapi.ai/v1`。
+- **API Key** 填单独创建的模型密钥。
+- **模型** 填当前密钥可用的完整模型 ID。
+
+## 测试与排错
+
+保存并启用该模型。自托管部署若从服务器发出请求，IP 白名单应包含服务器出口 IP，检查代理是否缓冲 SSE。
+
+测试后到[使用日志](https://maxapi.ai/usage-logs/common)核对模型和用量。若返回 404，检查最终 URL 是否遗漏或重复 `/v1`。

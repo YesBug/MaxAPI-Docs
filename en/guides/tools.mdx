@@ -1,0 +1,67 @@
+---
+title: "Tools and structured output"
+description: "Look up data in an application and validate returned JSON."
+---
+
+## Tool calls
+
+Use a tool-capable Chat model with the [Python SDK setup](/en/guides/sdk). This example checks stock in a local dictionary. The model supplies arguments, the application validates and executes the lookup, then sends the result back.
+
+```python
+import json
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["MAXAPI_KEY"],
+                base_url="https://api.maxapi.ai/v1", max_retries=0)
+model = os.environ["MAXAPI_MODEL"]
+stock = {"boat": 7}
+messages = [{"role": "user", "content": "Check stock for boat."}]
+tools = [{"type": "function", "function": {
+    "name": "lookup_stock", "description": "Read local inventory",
+    "parameters": {"type": "object", "required": ["sku"],
+                   "properties": {"sku": {"type": "string"}},
+                   "additionalProperties": False}}}]
+first = client.chat.completions.create(model=model, messages=messages, tools=tools)
+reply = first.choices[0].message
+if reply.tool_calls:
+    messages.append(reply.model_dump(exclude_none=True))
+    for call in reply.tool_calls:
+        args = json.loads(call.function.arguments)
+        if call.function.name != "lookup_stock" or args != {"sku": "boat"}:
+            raise ValueError("Unexpected tool or item")
+        messages.append({"role": "tool", "tool_call_id": call.id,
+                         "content": json.dumps({"stock": stock[args["sku"]]})})
+    reply = client.chat.completions.create(model=model, messages=messages).choices[0].message
+print(reply.content)
+```
+
+## Request a fixed shape
+
+For JSON output, add this fragment to a compatible Chat request. Check the types, missing fields and refusals in your application.
+
+```json
+{
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "item",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
+```
+
+Allowlist tools and bound time and call counts. Independently verify authorization and user confirmation for orders, transfers and deletions. [Function calling protocol](https://developers.openai.com/api/docs/guides/function-calling)

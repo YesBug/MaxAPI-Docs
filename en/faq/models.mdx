@@ -1,0 +1,19 @@
+---
+title: "Model access problems"
+description: "Check the ID, provider and protocol in order."
+---
+
+## Why do I only see drawing models?
+
+Check provider and model restrictions. Check the [catalog](https://maxapi.ai/models) and [GET /v1/models](/en/api/models) for the key. If chat models appear only in the public catalog, check for a key fixed to an image-only provider.
+
+## Why does a listed model fail?
+
+1. Check protocol support. Chat, Responses and Messages use different fields.
+2. Review model restrictions, fixed provider order and the IP allowlist.
+3. Send a [minimal request](/en/guides/text) without tools, images or temperature. Restore optional fields individually.
+4. Check [service status](https://maxapi.ai/status) and record the HTTP status, request ID and sanitized error.
+
+## Why does v1 appear twice?
+
+The client appends a version automatically. Pick the [correct base URL](/en/apps/overview) and check for a final URL of `https://api.maxapi.ai/v1/chat/completions`.

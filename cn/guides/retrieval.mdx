@@ -1,0 +1,44 @@
+---
+title: "向量检索与重排"
+description: "从帮助中心找出最适合回答问题的段落。"
+---
+
+## 1. 建立向量索引
+
+将文档切成带来源 ID 的片段，分批发给[向量接口](/cn/api/embeddings)。用 `data[].index` 对应原文，保存 `embedding`、模型 ID 和维度。查询时用同一模型和维度编码问题，通过相似度检索少量候选项。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/embeddings" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_EMBEDDING_MODEL",
+  "input": [
+    "Create a key in API keys.",
+    "Open billing history for invoices."
+  ]
+}'
+```
+
+## 2. 重排候选项
+
+[重排](/cn/api/rerank)直接接收问题和候选文本。`results[].index` 从 0 开始，表示原文的位置。用它取回对应的来源 ID。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/rerank" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_RERANK_MODEL",
+  "query": "Where do I find invoices?",
+  "documents": [
+    "Create a key in API keys.",
+    "Open billing history for invoices."
+  ],
+  "top_n": 1
+}'
+```
+
+## 3. 生成回答
+
+仅把用户有权限查看的片段交给[对话模型](/cn/api/chat)，要求回答附来源编号。若没有相关片段，让模型明确说明缺少依据。

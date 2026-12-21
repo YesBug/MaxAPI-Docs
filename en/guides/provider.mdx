@@ -1,0 +1,21 @@
+---
+title: "Providers and routing"
+description: "Choose automatic routing or an ordered provider list."
+---
+
+## Smart routing
+
+Create or edit an [API key](https://maxapi.ai/keys) and select smart routing. The gateway selects eligible providers for your model and can switch providers on eligible failures.
+
+- **Balanced** weighs cost, speed and success rate.
+- **Lowest price** suits background processing.
+- **Fastest response** suits interactive chat.
+- **Highest success rate** prioritizes reliability.
+
+## Fixed providers
+
+Select fixed mode and drag providers into priority order. With failover off, only the first provider is used. With failover on, the gateway can try subsequent providers on failure.
+
+To compare caching, create one key per provider, turn off failover and compare logs with the same model and input. Before adding a production fallback, check rates, capabilities and data handling requirements.
+
+<Note>Provider failover occurs within a request. Resubmitting from the client creates another request. Check logs after timeouts to avoid duplicate work.</Note>

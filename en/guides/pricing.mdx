@@ -1,0 +1,22 @@
+---
+title: "How pricing works"
+description: "Estimate token, per-call and task-based charges."
+---
+
+## Read a price card
+
+Choose a model and provider in the [catalog](https://maxapi.ai/models). Check currency and billing units. Input, output, cache reads and cache writes may have separate prices. For per-million pricing, divide the rate by one million before multiplying by usage.
+
+### Example text estimate
+
+Assume $2 per million input tokens and $8 per million output tokens. With 1,500 input and 500 output tokens, no caching and no extras, input costs $0.003 and output costs $0.004. The total is **$0.007**. These are illustrative rates.
+
+When caching applies, check whether the input count already includes cached tokens before splitting the charges. History resent on later turns contributes to input usage.
+
+### Images and video
+
+Check per-call prices or task parameters such as speed, resolution and clip count. Upscaling, variations and extensions can incur separate charges. See [task reconciliation](/en/guides/billing).
+
+## Confirm the charge
+
+Check the model and actual usage in [logs](https://maxapi.ai/usage-logs/common). If you use a wallet and a [subscription](https://maxapi.ai/subscriptions), check the plan's remaining allowance, expiration and coverage.

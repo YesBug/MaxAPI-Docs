@@ -1,0 +1,34 @@
+---
+title: "Image generation and editing"
+description: "Choose a compatible image endpoint or the Midjourney workflow."
+---
+
+<Note>For currently listed Midjourney models use the [drawing quickstart](/en/guides/midjourney-quickstart). These examples require enabled models supporting the matching protocol.</Note>
+
+## Generate from a prompt
+
+Copy an eligible [image generation](/en/api/image-create) model ID. Start with a minimal request, then add `size`, `quality` or `n` if supported.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/images/generations" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_IMAGE_MODEL",
+  "prompt": "A folded blue paper boat drifting on a lake at sunrise"
+}'
+```
+
+## Edit a local file
+
+Prepare `boat.png`. Upload it to [image edits](/en/api/image-edit) and let cURL set the multipart boundary.
+
+```bash
+curl -sS https://api.maxapi.ai/v1/images/edits \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -F 'model=YOUR_IMAGE_MODEL' \
+  -F 'image=@boat.png' \
+  -F 'prompt=Turn the sky into a starry night'
+```
+
+Inspect `data[]` on success. Download `url` promptly, or decode `b64_json` to bytes and save in the returned format.

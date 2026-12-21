@@ -1,0 +1,23 @@
+---
+title: "Codex CLI"
+description: "通过 Responses 协议调用 MaxAPI。"
+---
+
+按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`。确认模型权限后，将 `YOUR_MODEL_ID` 换成密钥可用且支持所需协议的模型。
+
+先验证 [Responses](/cn/api/responses)。在用户级 `~/.codex/config.toml` 中合并以下配置，已有同名字段请修改原值。保留其他供应商和项目设置。
+
+```toml
+model = "YOUR_MODEL_ID"
+model_provider = "maxapi"
+
+[model_providers.maxapi]
+name = "MaxAPI"
+base_url = "https://api.maxapi.ai/v1"
+env_key = "MAXAPI_KEY"
+wire_api = "responses"
+```
+
+在同一终端运行 `codex`。先让它解释一个小文件，检查日志路径为 `/v1/responses`。若模型仅支持 Chat Completions，请选择其他兼容的模型。
+
+[查看客户端配置说明](https://developers.openai.com/codex/config-reference/)

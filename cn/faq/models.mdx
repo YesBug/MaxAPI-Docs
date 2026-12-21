@@ -1,0 +1,19 @@
+---
+title: "模型无法调用"
+description: "按模型 ID、供应商和协议逐项定位。"
+---
+
+## 有语言模型教程，为什么我的列表只有绘图模型？
+
+先检查密钥的供应商与模型限制。请以[模型广场](https://maxapi.ai/models)和当前密钥的 [GET /v1/models](/cn/api/models) 为准。若目录里有对话模型但密钥看不到，请检查是否固定到了只支持绘图的供应商。
+
+## 模型列表里有，为什么调用失败？
+
+1. 检查模型支持的端点。Chat、Responses 和 Messages 的请求字段各不相同。
+2. 在密钥配置检查模型限制、固定供应商顺序和 IP 白名单。
+3. 用[最小请求](/cn/guides/text)去掉工具、图片、温度等可选参数后测试，逐项加回。
+4. 查询[服务状态](https://maxapi.ai/status)，保留响应状态、请求 ID 和脱敏后的错误信息。
+
+## 为什么 URL 中出现两次 v1？
+
+客户端已经自动补全版本。按[地址速查](/cn/apps/overview)选择基础地址。确认实际请求为 `https://api.maxapi.ai/v1/chat/completions`。

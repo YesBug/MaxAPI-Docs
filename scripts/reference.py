@@ -1,5 +1,6 @@
 """Build both OpenAPI contracts and their Mintlify pages. Python 3.9+."""
 import json
+from protocols import extend
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -167,6 +168,7 @@ def build(lang):
         ("action", "执行后续操作", "Run an action", t("先查父任务的 actions 和 action_options。按所选操作传参，保存新的 task_id。", "Check actions and action_options on the parent. Supply only the selected fields and save the new task_id."))]:
         endpoint(slug, MJ + slug, t(zh, en), description, slug.title() + "Request")
     endpoint("result", MJ + "task/{id}", t("查询绘图与视频任务", "Retrieve a Midjourney task"), t("成功后按操作读取 images、videos 或 descriptions。", "On success, read images, videos or descriptions for the requested operation."))
+    extend(spec, path, t)
     (path / "openapi.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n")
 
 

@@ -1,0 +1,36 @@
+---
+title: "OpenClaw"
+description: "Add a custom OpenAI-compatible provider."
+---
+
+Set `MAXAPI_KEY` using the [quickstart](/en/guides/quickstart). Replace `YOUR_MODEL_ID` with an authorized model supporting the required protocol.
+
+Merge this into `~/.openclaw/openclaw.json`, preserving other providers. The service process running OpenClaw must also receive `MAXAPI_KEY`.
+
+```json
+{
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "maxapi": {
+        "baseUrl": "https://api.maxapi.ai/v1",
+        "apiKey": "${MAXAPI_KEY}",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "YOUR_MODEL_ID",
+            "name": "MaxAPI",
+            "input": [
+              "text"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+Run `openclaw models list` and find `maxapi/YOUR_MODEL_ID`. Run `openclaw models set maxapi/YOUR_MODEL_ID` only to change the default. For a Responses provider, use `openai-responses` and verify that protocol.
+
+[Client configuration reference](https://docs.openclaw.ai/gateway/config-tools/custom-providers)

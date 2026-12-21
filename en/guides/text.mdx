@@ -1,0 +1,91 @@
+---
+title: "Language models"
+description: "Choose a protocol and parse the corresponding response."
+icon: "message"
+---
+
+<Note>Language models roll out in stages. Set `MAXAPI_KEY` using the [quickstart](/en/guides/quickstart). Replace each `YOUR_` model placeholder with an eligible [model ID](/en/api/models). Drawing access alone does not enable these calls.</Note>
+
+## OpenAI Chat Completions
+
+The example uses `gpt-4o`. Substitute another eligible ID if needed. Verify Responses, Claude and Gemini separately, even when Chat Completions works.
+
+For chat apps, send `messages` in chronological order and read `choices[0].message.content`.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "gpt-4o",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with the word ready."
+    }
+  ]
+}'
+```
+
+## OpenAI Responses
+
+For Responses clients, `input` can be a string. Iterate over `message` items in `output` and collect `output_text` blocks from `content`. The first item could be reasoning or a tool call.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/responses" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_RESPONSES_MODEL",
+  "input": "Reply with the word ready."
+}'
+```
+
+## Anthropic Messages
+
+Use top-level `system` for instructions. Send `x-api-key` and `anthropic-version`. Read blocks of type `text` in `content`.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/messages" \
+  -H "x-api-key: $MAXAPI_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_CLAUDE_MODEL",
+  "max_tokens": 128,
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with the word ready."
+    }
+  ]
+}'
+```
+
+## Gemini GenerateContent
+
+Pass the ID in the path. Use `user` for the caller and `model` for prior answers. Read `candidates[].content.parts[].text`. If no candidate appears, inspect finish reasons and prompt feedback.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1beta/models/YOUR_GEMINI_MODEL:generateContent" \
+  -H "x-goog-api-key: $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Reply with the word ready."
+        }
+      ]
+    }
+  ]
+}'
+```
+
+## Next steps
+
+[Conversation history](/en/guides/sdk) · [Streaming](/en/guides/streaming) · [Tool calls](/en/guides/tools) · [Vision](/en/guides/vision)
+
+See [Chat Completions](/en/api/chat), [Responses](/en/api/responses), [Messages](/en/api/messages) and [Gemini](/en/api/gemini) for parameters.

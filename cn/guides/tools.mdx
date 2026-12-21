@@ -1,0 +1,67 @@
+---
+title: "工具调用与结构化输出"
+description: "让模型查询应用中的数据，并验证返回的 JSON。"
+---
+
+## 工具调用
+
+选择支持工具的 Chat 模型，沿用 [Python SDK 设置](/cn/guides/sdk)。示例在本地字典中查库存。模型生成参数，应用校验参数并执行查询，再把结果交回模型。
+
+```python
+import json
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["MAXAPI_KEY"],
+                base_url="https://api.maxapi.ai/v1", max_retries=0)
+model = os.environ["MAXAPI_MODEL"]
+stock = {"boat": 7}
+messages = [{"role": "user", "content": "Check stock for boat."}]
+tools = [{"type": "function", "function": {
+    "name": "lookup_stock", "description": "Read local inventory",
+    "parameters": {"type": "object", "required": ["sku"],
+                   "properties": {"sku": {"type": "string"}},
+                   "additionalProperties": False}}}]
+first = client.chat.completions.create(model=model, messages=messages, tools=tools)
+reply = first.choices[0].message
+if reply.tool_calls:
+    messages.append(reply.model_dump(exclude_none=True))
+    for call in reply.tool_calls:
+        args = json.loads(call.function.arguments)
+        if call.function.name != "lookup_stock" or args != {"sku": "boat"}:
+            raise ValueError("Unexpected tool or item")
+        messages.append({"role": "tool", "tool_call_id": call.id,
+                         "content": json.dumps({"stock": stock[args["sku"]]})})
+    reply = client.chat.completions.create(model=model, messages=messages).choices[0].message
+print(reply.content)
+```
+
+## 需要固定结构时
+
+如果只要求返回 JSON，可在支持的 Chat 请求体中加入以下字段。仍要在应用端校验字段类型、缺失值和拒答。
+
+```json
+{
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "item",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
+```
+
+为工具设置白名单、超时和调用次数上限。涉及下单、付款、删除等操作时，应用应独立检查权限和用户确认。[工具调用协议](https://developers.openai.com/api/docs/guides/function-calling)

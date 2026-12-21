@@ -1,6 +1,6 @@
 ---
-title: "Python and Node.js"
-description: "Run a complete task and configure clients that use compatible protocols."
+title: "Drawing SDK examples"
+description: "Submit a drawing from Python or Node.js and poll for the result."
 icon: "terminal"
 ---
 
@@ -79,32 +79,3 @@ for (let attempt = 0; attempt <= 60; attempt++) {
 </CodeGroup>
 
 Each example checks every five seconds for up to 60 queries. Use the printed ID to [resume polling](/en/api/task) after a timeout or network error. Rerunning the entire program submits another task.
-
-## Other protocols
-
-<Note>Gateway compatibility depends on your model and group. Check the [model list](/en/api/models) and the model's supported endpoints first. Use the task API for Midjourney models.</Note>
-
-| Protocol | Path | Authentication |
-| --- | --- | --- |
-| OpenAI Chat / Responses | `/v1/chat/completions`, `/v1/responses` | Bearer |
-| Embeddings | `/v1/embeddings` | Bearer |
-| Anthropic Messages | `/v1/messages` | `x-api-key` with `anthropic-version` |
-| Gemini | `/v1beta/models/{model}:generateContent` | `x-goog-api-key` |
-
-Set the OpenAI SDK's `base_url` or `baseURL` to `https://api.maxapi.ai/v1`. For HTTP requests, use the full path. Replace `YOUR_CHAT_MODEL` with an eligible chat model.
-
-```bash
-curl -sS "https://api.maxapi.ai/v1/chat/completions" \
-  -H "Authorization: Bearer $MAXAPI_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-  "model": "YOUR_CHAT_MODEL",
-  "messages": [
-    {
-      "role": "user",
-      "content": "Hello"
-    }
-  ],
-  "stream": false
-}'
-```

@@ -1,0 +1,20 @@
+---
+title: "GoAMZ"
+description: "Use an enabled model and a dedicated MaxAPI key."
+---
+
+## Configure the connection
+
+[Verify the model protocol](/en/guides/text) first. Follow these steps if your client version supports custom endpoints.
+
+For a chat module that appends `/v1/chat/completions`, use these settings.
+
+- **API Host** — `https://api.maxapi.ai`
+- **API Key** — a dedicated model key
+- **Model** — the exact ID available to the key
+
+## Verify and troubleshoot
+
+For native Midjourney, verify the final path is `/mj/submit/imagine` and use the [native query flow](/en/guides/models). Check whether the module already appends `/mj`.
+
+Check the model and consumption in [logs](https://maxapi.ai/usage-logs/common). For a 404, check the final URL for a missing or duplicate `/v1`.

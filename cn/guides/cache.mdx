@@ -1,0 +1,24 @@
+---
+title: "提示词缓存"
+description: "让重复请求共享稳定前缀，并从响应中确认命中情况。"
+---
+
+## 组织上下文
+
+将稳定的系统指令、工具定义和公共资料放在前面。将用户问题、时间戳和随机标识放在后面。保持工具顺序、序列化方式和模型一致。缓存命中可以减少重复输入处理，模型每次仍会生成新的回答。
+
+## 怎么判断是否命中
+
+- Chat Completions 查看 `usage.prompt_tokens_details.cached_tokens`。
+- Responses 查看 `usage.input_tokens_details.cached_tokens`。
+- Claude Messages 查看 `usage.cache_creation_input_tokens` 和 `usage.cache_read_input_tokens`。若模型支持显式缓存，可在稳定内容块末尾设置 `cache_control`。
+
+以下为 Claude 的 `system` 片段。用实际可复用的长文本替换示例。
+
+```json
+{"system":[{"type":"text","text":"SHARED_DOCUMENT","cache_control":{"type":"ephemeral"}}]}
+```
+
+连续发送两次仅问题不同的请求，比较缓存读数和[用量日志](/cn/guides/logs)。短前缀、供应商切换或缓存到期都会影响结果。若未返回缓存字段，无法据此推算折扣。
+
+[OpenAI 缓存说明](https://developers.openai.com/api/docs/guides/prompt-caching) · [Claude 缓存说明](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)

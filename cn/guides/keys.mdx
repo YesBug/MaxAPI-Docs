@@ -1,5 +1,5 @@
 ---
-title: "密钥与分组"
+title: "创建 API 密钥"
 description: "让服务端安全访问网关，并限制每个应用的调用范围。"
 icon: "key"
 ---
@@ -7,13 +7,13 @@ icon: "key"
 ## 创建密钥
 
 1. 进入 [API 密钥](https://maxapi.ai/keys)，新建密钥。按用途命名，例如 `studio-staging`。
-2. 选择能访问目标模型的分组。Midjourney 接入时，检查账号是否有 `midjourney` 分组或包含该模型的可用分组。
+2. 配置[供应商路由](/cn/guides/provider)。初次接入可选择智能路由。需要指定供应商时，确认它提供目标模型。
 3. 按项目设置额度和有效期。如果启用模型限制，请同时允许绘图及后续操作所需的模型。例如先绘图再放大，需要 `midjourney-imagine` 和 `midjourney-upscale`。
 4. 将完整密钥保存在服务端的密钥管理工具中，通过 `MAXAPI_KEY` 注入进程。终端临时设置方法见[快速开始](/cn/guides/quickstart)。
 
 ## 发送请求
 
-网关地址为 `https://api.maxapi.ai`。在每次请求中发送 Bearer 密钥，POST 请求另加 JSON 内容类型。
+网关地址为 `https://api.maxapi.ai`。下例适用于 OpenAI 兼容和 Midjourney 的 JSON 请求。Claude 和 Gemini 使用各自的[认证头](/cn/guides/text)，上传文件时由客户端设置表单类型。
 
 ```text
 Authorization: Bearer YOUR_MAXAPI_KEY
@@ -22,11 +22,11 @@ Content-Type: application/json
 
 <Warning>不要把密钥放在浏览器代码、移动端安装包、URL 或公开仓库中。若密钥泄漏，立即停用并更换，在[使用日志](https://maxapi.ai/usage-logs/common)核对异常请求。</Warning>
 
-## 验证分组
+## 验证模型权限
 
 ```bash
 curl -sS "https://api.maxapi.ai/v1/models" \
   -H "Authorization: Bearer $MAXAPI_KEY"
 ```
 
-返回 401 时检查是否误用了登录凭据或保留了占位符。返回列表但缺少目标模型时，比较密钥分组、模型限制和[模型广场](https://maxapi.ai/models)中的可用范围。查询任务优先使用提交时的密钥。
+返回 401 时检查是否误用了登录凭据或保留了占位符。返回列表但缺少目标模型时，比较供应商设置、模型限制和[模型广场](https://maxapi.ai/models)中的可用范围。查询任务优先使用提交时的密钥。

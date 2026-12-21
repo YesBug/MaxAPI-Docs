@@ -1,0 +1,18 @@
+---
+title: "Claude Code"
+description: "按 Messages 协议配置网关。"
+---
+
+按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`。确认模型权限后，将 `YOUR_MODEL_ID` 换成密钥可用且支持所需协议的模型。
+
+先确认 [Claude Messages](/cn/api/messages) 可用。在独立终端执行下列命令，确保该会话没有冲突的自定义认证配置。
+
+```bash
+export ANTHROPIC_BASE_URL="https://api.maxapi.ai"
+export ANTHROPIC_API_KEY="$MAXAPI_KEY"
+claude --model YOUR_MODEL_ID
+```
+
+客户端会追加 `/v1/messages`。若基础对话成功而工具失败，检查所选模型是否支持工具调用，并核对辅助请求用到的其他模型。
+
+[查看客户端配置说明](https://code.claude.com/docs/en/llm-gateway)

@@ -1,0 +1,26 @@
+---
+title: "What is MaxAPI?"
+description: "Follow a request from model selection to the final usage record."
+icon: "compass"
+---
+
+MaxAPI gives applications one gateway address and a common place to manage keys. Your client selects the model and protocol. The gateway applies key permissions and routing preferences to select an eligible provider.
+
+## Addresses
+
+| Purpose | Address |
+| --- | --- |
+| Account, keys, wallet and logs | [maxapi.ai](https://maxapi.ai/dashboard/overview) |
+| Raw HTTP host or Claude client | `https://api.maxapi.ai` |
+| OpenAI-compatible SDK base URL | `https://api.maxapi.ai/v1` |
+
+If the client appends `/chat/completions`, include `/v1`. If it appends `/v1/chat/completions`, supply only the host.
+
+## Pick an endpoint
+
+- For a chat product, start with a [language model](/en/guides/text) and a non-streaming text request. Then add tools or multimodal inputs.
+- To search documents, use [embeddings and reranking](/en/guides/retrieval) and send the selected excerpts to a chat model.
+- For images and video, check the listing. Midjourney uses [async tasks](/en/guides/tasks). Compatible models can use the [image API](/en/guides/image).
+- To use an existing client, see [integrations](/en/apps/overview).
+
+Models roll out in stages. Actual access depends on your account, key and provider.

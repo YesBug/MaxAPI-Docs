@@ -1,0 +1,20 @@
+---
+title: "GoAMZ"
+description: "使用 MaxAPI 密钥与已开放的兼容模型。"
+---
+
+## 设置连接
+
+先[核对模型协议](/cn/guides/text)。在当前版本支持自定义端点时，按以下方式配置。
+
+在会自动附加 `/v1/chat/completions` 的对话模块中按以下方式配置。
+
+- **API Host** 填 `https://api.maxapi.ai`。
+- **API Key** 填单独创建的模型密钥。
+- **模型** 填当前密钥可用的完整模型 ID。
+
+## 测试与排错
+
+若另行接入原生 Midjourney 模块，确认最终路径为 `/mj/submit/imagine`，再按[原生查询流程](/cn/guides/models)取结果。检查模块是否自己添加了 `/mj`。
+
+测试后到[使用日志](https://maxapi.ai/usage-logs/common)核对模型和用量。若返回 404，检查最终 URL 是否遗漏或重复 `/v1`。

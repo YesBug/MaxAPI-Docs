@@ -1,0 +1,18 @@
+---
+title: "Gemini CLI"
+description: "Connect with the native Gemini protocol."
+---
+
+Set `MAXAPI_KEY` using the [quickstart](/en/guides/quickstart). Replace `YOUR_MODEL_ID` with an authorized model supporting the required protocol.
+
+Use a version supporting a custom Gemini base URL and API key authentication. Test [Gemini streaming](/en/api/gemini-stream) first.
+
+```bash
+export GOOGLE_GEMINI_BASE_URL="https://api.maxapi.ai"
+export GEMINI_API_KEY="$MAXAPI_KEY"
+gemini -m YOUR_MODEL_ID
+```
+
+Check for requests under `/v1beta/models/`. If you signed in via Google or Vertex AI, check which authentication mode is active.
+
+[Client configuration reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md)

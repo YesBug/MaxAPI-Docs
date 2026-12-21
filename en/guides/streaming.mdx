@@ -1,0 +1,58 @@
+---
+title: "Streaming and interruption"
+description: "Render incremental output and distinguish completion from a lost connection."
+---
+
+## Inspect the SSE stream
+
+Replace `YOUR_CHAT_MODEL` with an enabled model. `curl -N` disables output buffering. Use an SSE parser that assembles events across network chunks and separates them at blank lines.
+
+```bash
+curl -NsS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_CHAT_MODEL",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with the word ready."
+    }
+  ],
+  "stream": true
+}'
+```
+
+## Print text in Python
+
+Reuse the environment variables from [SDK setup](/en/guides/sdk). For tool calls, accumulate argument fragments separately.
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["MAXAPI_KEY"],
+                base_url="https://api.maxapi.ai/v1", max_retries=0)
+stream = client.chat.completions.create(
+    model=os.environ["MAXAPI_MODEL"], stream=True,
+    messages=[{"role": "user", "content": "Describe sunrise in one sentence."}])
+finish = None
+for chunk in stream:
+    if not chunk.choices:
+        continue
+    choice = chunk.choices[0]
+    print(choice.delta.content or "", end="", flush=True)
+    finish = choice.finish_reason or finish
+if not finish:
+    raise RuntimeError("Stream ended without a finish reason")
+print("\nFinish:", finish)
+```
+
+## Detect completion by protocol
+
+- [Chat Completions](/en/api/chat) streams `delta.content`. A final usage chunk can have empty `choices`. Raw SSE usually ends with `[DONE]`.
+- [Responses](/en/api/responses) emits `response.output_text.delta`. Handle `response.completed`, `response.failed` and `response.incomplete`.
+- [Claude](/en/api/messages) streams text in `content_block_delta` and finishes with `message_stop`.
+- [Gemini](/en/api/gemini-stream) uses `:streamGenerateContent?alt=sse`. Inspect candidate `finishReason`.
+
+Mark interrupted answers as incomplete. Retain partial text for inspection and render any retry separately.

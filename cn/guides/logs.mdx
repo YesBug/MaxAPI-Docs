@@ -1,0 +1,22 @@
+---
+title: "用量查询与导出"
+description: "按密钥核对额度，在日志中定位一次请求。"
+---
+
+## 查询密钥
+
+使用要检查的模型密钥调用[额度接口](/cn/api/quota)。保留末尾斜线。
+
+```bash
+curl -sS "https://api.maxapi.ai/api/usage/token/" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```
+
+检查 `code` 与 `data`。`unlimited_quota` 只表示该密钥未设置上限。`total_available` 与 `total_used` 使用额度单位，不能直接当成美元。`expires_at` 为 0 表示没有到期时间。只有密钥允许查询账户额度时才会返回 `user_quota`。
+
+## 对账步骤
+
+1. 记录请求时间、模型、密钥名称和响应头 `x-max-api-request-id`。
+2. 打开[使用日志](https://maxapi.ai/usage-logs/common)，缩小时间范围，用请求 ID 或模型定位记录。对照输入、输出、缓存、费用及所选供应商。
+3. 异步绘图另查[绘图日志](https://maxapi.ai/usage-logs/drawing)，按任务 ID 核对状态。充值和发票在[交易记录](https://maxapi.ai/wallet/history)查看。
+4. 需要报表时，按控制台允许的日期范围筛选后导出。自动报表可使用[只读访问令牌](/cn/account/api-reference)。

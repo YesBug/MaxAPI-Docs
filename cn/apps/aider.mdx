@@ -1,0 +1,17 @@
+---
+title: "Aider"
+description: "用 OpenAI 兼容模型进行终端编程。"
+---
+
+按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`。确认模型权限后，将 `YOUR_MODEL_ID` 换成密钥可用且支持所需协议的模型。
+
+在测试项目目录启动 Aider。模型名前的 `openai/` 用来指定客户端适配器。
+
+```bash
+export OPENAI_API_KEY="$MAXAPI_KEY"
+aider --openai-api-base https://api.maxapi.ai/v1 --model openai/YOUR_MODEL_ID
+```
+
+先用 `/ask` 询问文件用途。若还配置了弱模型或编辑模型，确认这些 ID 同样有权限。
+
+[查看客户端配置说明](https://aider.chat/docs/config/options.html)

@@ -1,0 +1,24 @@
+---
+title: "查询模型与价格"
+description: "用公开目录展示价格，用密钥查询可用模型。"
+---
+
+## 获取公开目录
+
+[价格接口](/cn/api/pricing)当前可匿名读取。以下命令用 jq 输出模型名、支持的接口类型和供应商分组。
+
+```bash
+curl -fsS https://api.maxapi.ai/api/pricing \
+  | jq '.data[] | {model_name, supported_endpoint_types, enable_groups}'
+```
+
+用 `supported_endpoint_types` 的每一项查顶层 `supported_endpoint`，得到 `method` 和 `path`。读取 `billing_mode` 判断价格形式。存在 `task_offers` 时按规格查看报价，避免直接把 `model_price` 当作所有档位的成交价。
+
+## 使用实际密钥复核
+
+对接选择器时将公开模型 ID 和下方 `data[].id` 取交集，再按协议筛选。若启用了模型限制，仍需核对所选供应商是否在线。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/models" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```

@@ -1,0 +1,36 @@
+---
+title: "Vision inputs"
+description: "Ask a vision-capable chat model about an image."
+---
+
+Choose a model with image input and text output. Replace the sample URL with an image the service can fetch and set the correct model ID.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_VISION_MODEL",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Describe the foreground in one sentence."
+        },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "https://example.com/boat.jpg"
+          }
+        }
+      ]
+    }
+  ]
+}'
+```
+
+Read `choices[0].message.content`. For failures, check for expired links, login requirements or HTML responses. Confirm permission to process private assets and keep long-lived credentials out of URLs.
+
+To create a new picture, see [image generation](/en/guides/image). For Midjourney prompt ideas, use [describe](/en/api/describe).

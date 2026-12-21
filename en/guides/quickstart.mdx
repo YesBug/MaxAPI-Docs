@@ -1,81 +1,79 @@
 ---
 title: "Quickstart"
-description: "Generate your first image with MaxAPI and retrieve its task ID and image URL."
+description: "Create a key, check available models and send your first request."
 icon: "rocket"
 ---
 
 <CardGroup cols={2}>
-  <Card title="Create an API key" icon="key" href="https://maxapi.ai/keys">Choose a group with Midjourney access and set a spending limit.</Card>
-  <Card title="Browse models and prices" icon="layer-group" href="https://maxapi.ai/models">Check model IDs, endpoints and current rates.</Card>
+  <Card icon="message" title="Language models" href="/en/guides/text">Choose Chat, Responses, Claude or Gemini.</Card>
+  <Card icon="image" title="Midjourney images" href="/en/guides/midjourney-quickstart">Submit a drawing and retrieve it by task ID.</Card>
+  <Card icon="plug" title="Connect an app" href="/en/apps/overview">Set up Codex, Claude Code, Cursor and more.</Card>
+  <Card icon="tags" title="Models and pricing" href="https://maxapi.ai/models">Browse IDs, providers, protocols and prices.</Card>
 </CardGroup>
 
-## 1. Check access
+## 1. Prepare your account and key
 
-[Sign in](https://maxapi.ai/sign-in) and check your [wallet](https://maxapi.ai/wallet). Run these commands in Bash or Zsh. Paste your key when prompted. The terminal hides your input.
+[Sign in](https://maxapi.ai/sign-in) and check your [wallet](https://maxapi.ai/wallet). Create a test key in [API keys](https://maxapi.ai/keys). Start with smart routing and a small budget.
+
+Run this in Bash or Zsh. Paste your entire key at the prompt. Input stays hidden.
 
 ```bash
-printf 'MaxAPI key: '
-read -rs MAXAPI_KEY
-export MAXAPI_KEY
-printf '\n'
+printf 'MaxAPI key: '; read -rs MAXAPI_KEY; export MAXAPI_KEY; printf '\n'
 ```
+
+## 2. Check model access
+
+Use `https://api.maxapi.ai` as the host. This check does not generate content.
 
 ```bash
 curl -sS "https://api.maxapi.ai/v1/models" \
   -H "Authorization: Bearer $MAXAPI_KEY"
 ```
 
-Look for `midjourney-imagine` in `data[].id`. If it is missing, check your [API key and group](/en/guides/keys).
+Copy the target `id` from `data` and verify the protocol in the [catalog](https://maxapi.ai/models).
 
-## 2. Submit a drawing
+<Note>The chat example uses `gpt-4o`. If your key lacks access, choose another Chat Completions model ID. For drawing-only access, open the Midjourney tab below.</Note>
 
-This request generates a blue paper boat on a lake and incurs a model charge. Submit once, then use GET to check progress.
+## 3. Make a request
+
+<Tabs>
+<Tab title="Language model">
+This small request incurs token charges at the selected model's rates.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "gpt-4o",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with the word ready."
+    }
+  ]
+}'
+```
+
+Read `choices[0].message.content` and look for `ready`. Continue with [Python or Node.js](/en/guides/sdk).
+</Tab>
+<Tab title="Midjourney">
+Check access to `midjourney-imagine`. This request incurs a task charge.
 
 ```bash
 curl -sS "https://api.maxapi.ai/midjourney/imagine" \
   -H "Authorization: Bearer $MAXAPI_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
-  "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+  "prompt": "A blue paper boat at sunrise",
   "speed": "fast"
 }'
 ```
 
-A queued request returns these key fields.
+Save `task_id` and [check progress](/en/api/result). Open `images[0]` on success. Use GET to check progress.
+</Tab>
+</Tabs>
 
-```json
-{"task_id":"TASK_ID","action":"imagine","status":"submitted"}
-```
+## 4. Review usage
 
-## 3. Retrieve the image
-
-Replace `TASK_ID` below with the returned `task_id`. If submission already returned `success`, read `images` immediately.
-
-```bash
-export TASK_ID='TASK_ID'
-```
-
-```bash
-curl -sS "https://api.maxapi.ai/midjourney/task/$TASK_ID" \
-  -H "Authorization: Bearer $MAXAPI_KEY"
-```
-
-For `submitted` or `in_progress`, wait a few seconds between checks until you see `success` or `failure`. The URL in this example is illustrative.
-
-```json
-{
-  "task_id": "TASK_ID",
-  "action": "imagine",
-  "status": "success",
-  "images": ["https://example.com/boat.png"],
-  "actions": ["upscale", "variation", "video"],
-  "action_options": [{"action": "upscale", "index": 1}]
-}
-```
-
-Open `images[0]` for the first image. On failure, read `fail_reason` and see [troubleshooting](/en/guides/errors).
-
-<CardGroup cols={2}>
-  <Card title="Python and Node.js" icon="terminal" href="/en/guides/clients">Poll for results with a timeout.</Card>
-  <Card title="Animate an image" icon="film" href="/en/guides/video">Generate and extend a clip from a task ID.</Card>
-</CardGroup>
+Filter [usage logs](https://maxapi.ai/usage-logs/common) by time and key. If a request fails, save `x-max-api-request-id` and check [error handling](/en/guides/errors).

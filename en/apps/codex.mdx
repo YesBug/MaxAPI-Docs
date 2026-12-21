@@ -1,0 +1,23 @@
+---
+title: "Codex CLI"
+description: "Use MaxAPI through the Responses protocol."
+---
+
+Set `MAXAPI_KEY` using the [quickstart](/en/guides/quickstart). Replace `YOUR_MODEL_ID` with an authorized model supporting the required protocol.
+
+Verify [Responses](/en/api/responses). Merge these settings into the user-level `~/.codex/config.toml`. Edit existing fields in place and keep unrelated providers and projects.
+
+```toml
+model = "YOUR_MODEL_ID"
+model_provider = "maxapi"
+
+[model_providers.maxapi]
+name = "MaxAPI"
+base_url = "https://api.maxapi.ai/v1"
+env_key = "MAXAPI_KEY"
+wire_api = "responses"
+```
+
+Run `codex` in the same terminal. Ask it to explain a small file and check for `/v1/responses` in logs. Choose another model if the current one only supports Chat Completions.
+
+[Client configuration reference](https://developers.openai.com/codex/config-reference/)

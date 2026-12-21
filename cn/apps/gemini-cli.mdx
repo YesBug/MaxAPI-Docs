@@ -1,0 +1,18 @@
+---
+title: "Gemini CLI"
+description: "通过 Gemini 原生协议连接。"
+---
+
+按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`。确认模型权限后，将 `YOUR_MODEL_ID` 换成密钥可用且支持所需协议的模型。
+
+选择支持自定义 Gemini 地址的 CLI 版本及 API Key 认证方式。先验证 [Gemini 流式接口](/cn/api/gemini-stream)。
+
+```bash
+export GOOGLE_GEMINI_BASE_URL="https://api.maxapi.ai"
+export GEMINI_API_KEY="$MAXAPI_KEY"
+gemini -m YOUR_MODEL_ID
+```
+
+检查请求走 `/v1beta/models/`。若登录方式为 Google 账户或 Vertex AI，请核对当前配置是否使用 API Key 入口。
+
+[查看客户端配置说明](https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md)

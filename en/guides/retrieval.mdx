@@ -1,0 +1,44 @@
+---
+title: "Embeddings and reranking"
+description: "Retrieve useful help center passages for a question."
+---
+
+## 1. Index documents
+
+Split documents into passages with source IDs. Batch them through [embeddings](/en/api/embeddings). Match `data[].index` to each passage and store its `embedding`, model and dimensions. Encode queries with the same model and dimensions and retrieve a shortlist by similarity.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/embeddings" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_EMBEDDING_MODEL",
+  "input": [
+    "Create a key in API keys.",
+    "Open billing history for invoices."
+  ]
+}'
+```
+
+## 2. Rerank candidates
+
+[Rerank](/en/api/rerank) accepts a question and candidate texts. Use the zero-based `results[].index` to recover the original source ID.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/rerank" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_RERANK_MODEL",
+  "query": "Where do I find invoices?",
+  "documents": [
+    "Create a key in API keys.",
+    "Open billing history for invoices."
+  ],
+  "top_n": 1
+}'
+```
+
+## 3. Generate an answer
+
+Send only authorized passages to the [chat model](/en/api/chat). Ask for source IDs and instruct it to acknowledge missing evidence when no relevant passage exists.

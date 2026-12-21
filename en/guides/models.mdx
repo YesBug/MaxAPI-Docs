@@ -1,5 +1,5 @@
 ---
-title: "Models and endpoints"
+title: "Midjourney model directory"
 description: "Choose a request format and use the exact model ID for your integration."
 icon: "layer-group"
 ---
@@ -14,7 +14,7 @@ The [catalog](https://maxapi.ai/models) lists public offerings and rates. [List 
 | One queue for multiple tasks | [Submit a task](/en/api/submit) with `model` and `input` | `id` → `outputs` |
 | Existing MJ client | `POST /mj/submit/imagine` with native parameters | `result` → `GET /mj/task/{id}/fetch` |
 
-## Midjourney model directory
+## Model IDs and actions
 
 | Model ID | Direct endpoint | action |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ The [catalog](https://maxapi.ai/models) lists public offerings and rates. [List 
 | `midjourney-inpaint` | [`/midjourney/action`](/en/api/action) | `inpaint` |
 | `midjourney-video-extend` | [`/midjourney/action`](/en/api/action) | `video-extend` |
 
-<Note>Resolve direct paths against `https://api.maxapi.ai`. Use a base with `/v1` for OpenAI-compatible SDKs. Check [protocol support](/en/guides/clients) first.</Note>
+<Note>Resolve direct paths against `https://api.maxapi.ai`. Use a base with `/v1` for OpenAI-compatible SDKs. Check [protocol support](/en/guides/text) first.</Note>
 
 ## Migrate a native MJ client
 

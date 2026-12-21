@@ -1,0 +1,23 @@
+---
+title: "Continue"
+description: "Configure the local YAML model list."
+---
+
+Set `MAXAPI_KEY` using the [quickstart](/en/guides/quickstart). Replace `YOUR_MODEL_ID` with an authorized model supporting the required protocol.
+
+Merge the following entry into the local Continue `models` list. Configure the key in your local Continue secrets.
+
+```yaml
+models:
+  - name: MaxAPI
+    provider: openai
+    model: YOUR_MODEL_ID
+    apiBase: https://api.maxapi.ai/v1
+    apiKey: ${{ secrets.MAXAPI_KEY }}
+    roles:
+      - chat
+```
+
+Reload the configuration and choose MaxAPI for chat. Check autocomplete support and roles separately.
+
+[Client configuration reference](https://docs.continue.dev/customize/model-providers/top-level/openai)

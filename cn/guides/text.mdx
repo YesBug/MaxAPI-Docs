@@ -1,0 +1,91 @@
+---
+title: "语言模型快速开始"
+description: "根据模型支持的协议，选择请求结构和响应解析方式。"
+icon: "message"
+---
+
+<Note>语言模型分批开放。先按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`，从[模型列表](/cn/api/models)复制实际 ID，替换示例中以 `YOUR_` 开头的模型名。仅有绘图权限时无法调用以下接口。</Note>
+
+## OpenAI Chat Completions
+
+示例使用 `gpt-4o`。若密钥的可用模型不同，请更换 ID。支持 Chat Completions 的模型不一定开放 Responses、Claude 或 Gemini 协议，请分别核对模型详情。
+
+适用于使用 `messages` 的聊天应用。按时间顺序组织消息，读取 `choices[0].message.content`。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "gpt-4o",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with the word ready."
+    }
+  ]
+}'
+```
+
+## OpenAI Responses
+
+适合已经使用 Responses 的应用。`input` 可传字符串。遍历 `output` 中的 `message` 项，再读取 `content` 里 `type` 为 `output_text` 的文本。首项可能是推理或工具调用。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/responses" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_RESPONSES_MODEL",
+  "input": "Reply with the word ready."
+}'
+```
+
+## Anthropic Messages
+
+把系统指令放在顶层 `system`。使用 `x-api-key` 和 `anthropic-version`，从 `content` 中读取 `type: text` 的内容块。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/messages" \
+  -H "x-api-key: $MAXAPI_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_CLAUDE_MODEL",
+  "max_tokens": 128,
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with the word ready."
+    }
+  ]
+}'
+```
+
+## Gemini GenerateContent
+
+模型 ID 放在路径内。用户角色为 `user`，历史回答为 `model`。读取 `candidates[].content.parts[].text`，无候选项时检查结束原因和提示反馈。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1beta/models/YOUR_GEMINI_MODEL:generateContent" \
+  -H "x-goog-api-key: $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "Reply with the word ready."
+        }
+      ]
+    }
+  ]
+}'
+```
+
+## 继续开发
+
+[多轮对话](/cn/guides/sdk) · [流式输出](/cn/guides/streaming) · [工具调用](/cn/guides/tools) · [图像理解](/cn/guides/vision)
+
+按协议查看[对话补全](/cn/api/chat)、[创建响应](/cn/api/responses)、[Claude 消息](/cn/api/messages)和 [Gemini 内容生成](/cn/api/gemini)的参数。

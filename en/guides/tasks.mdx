@@ -49,6 +49,8 @@ HTTP 200 means the request returned successfully. Check the task status before r
 
 ## Receive callbacks
 
+<Note>Use polling by default. Omit callback fields unless the site has enabled notifications.</Note>
+
 When enabled, use top-level `callback_url` for unified requests or `notify_hook` for direct requests. Supply a public HTTPS endpoint that accepts JSON POST requests without redirecting. Use only one field.
 
 Deduplicate by task ID and return 2xx promptly. Before fulfilling orders or releasing assets, query the task with your own key to confirm its state. Fall back to polling if needed. For `invalid_or_disabled_callback`, verify the URL and callback availability.

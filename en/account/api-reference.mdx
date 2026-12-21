@@ -1,0 +1,35 @@
+---
+title: "Account queries"
+description: "Read dashboard data with a scoped personal token."
+---
+
+Use `https://maxapi.ai` and send `MAXAPI_PAT` as a Bearer token. These are common read-only routes.
+
+| Request | Required scope |
+| --- | --- |
+| `GET /api/user/self` | `profile:read` |
+| `GET /api/user/self/groups` | `profile:read` |
+| `GET /api/user/models` | `profile:read` |
+| `GET /api/token/` | `api_key:read` |
+| `GET /api/token/search` | `api_key:read` |
+| `GET /api/token/auto-groups` | `api_key:read` |
+| `GET /api/log/self` | `usage:read` |
+| `GET /api/log/self/stat` | `usage:read` |
+| `GET /api/mj/self` | `usage:read` |
+| `GET /api/task/self` | `usage:read` |
+| `GET /api/user/topup/self` | `wallet:read` |
+| `GET /api/subscription/self` | `wallet:read` |
+
+## Filter personal logs by model
+
+Replace the model with a real ID. `p` starts at 1 and `page_size` controls results per page. Optional filters include `request_id`, `token_name`, `start_timestamp` and `end_timestamp` in Unix seconds.
+
+```bash
+curl -sS -G https://maxapi.ai/api/log/self \
+  -H "Authorization: Bearer $MAXAPI_PAT" \
+  --data-urlencode 'model_name=midjourney-imagine' \
+  --data-urlencode 'p=1' \
+  --data-urlencode 'page_size=10'
+```
+
+Check `success` before reading `data.items` and `data.total`. Fix the time window while paging to limit changes from new records. `/api/token/` also returns paginated items with masked keys.

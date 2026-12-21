@@ -1,0 +1,24 @@
+---
+title: "Prompt caching"
+description: "Reuse stable prefixes and inspect reported cache hits."
+---
+
+## Arrange context
+
+Put stable instructions, tool definitions and shared documents first. Append variable questions, timestamps and random IDs. Keep tool order, serialization and model consistent. A hit can save repeated input processing while each call still generates a fresh answer.
+
+## Inspect usage
+
+- Chat Completions reports `usage.prompt_tokens_details.cached_tokens`.
+- Responses reports `usage.input_tokens_details.cached_tokens`.
+- Claude Messages can report `usage.cache_creation_input_tokens` and `usage.cache_read_input_tokens`. When supported, mark the end of the stable block with `cache_control`.
+
+Use this Claude `system` fragment with a real reusable document.
+
+```json
+{"system":[{"type":"text","text":"SHARED_DOCUMENT","cache_control":{"type":"ephemeral"}}]}
+```
+
+Send two requests that differ only in the question and compare cache reads with [usage logs](/en/guides/logs). Short prefixes, provider changes and expiration can affect hits. Missing cache fields cannot establish a discount.
+
+[OpenAI caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Claude caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)

@@ -1,0 +1,17 @@
+---
+title: "Production checklist"
+description: "Review credentials, retries and spending before launch."
+---
+
+## Before launch
+
+- Separate test and production keys. Configure budgets, model restrictions, expiry and relevant IP limits.
+- Check each model's path, input formats, context and tools. Review fallback providers.
+- Exercise success, permission errors, invalid parameters, throttling and timeouts. Simulate failures first.
+- Set spending alerts and request budgets. Test a small batch and confirm [charges](/en/guides/pricing).
+
+## After launch
+
+Log request IDs, models, duration, status codes and usage. Redact keys and private content. Check [service status](https://maxapi.ai/status) and [troubleshooting](/en/guides/errors) for alerts.
+
+Flag interrupted streams as incomplete. On submission timeouts, keep your own job reference and inspect logs before resubmitting. Retire unused keys and access tokens regularly.

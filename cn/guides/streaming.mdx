@@ -1,0 +1,58 @@
+---
+title: "流式输出与中断"
+description: "逐步显示模型输出，区分正常结束、空片段和连接中断。"
+---
+
+## 直接观察 SSE
+
+将 `YOUR_CHAT_MODEL` 换成已开通模型。`curl -N` 关闭输出缓冲。使用 SSE 解析器按空行组装事件，网络数据包可能只包含事件的一部分。
+
+```bash
+curl -NsS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_CHAT_MODEL",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Reply with the word ready."
+    }
+  ],
+  "stream": true
+}'
+```
+
+## Python 实时打印
+
+复用 [SDK 配置](/cn/guides/sdk)中的环境变量。在工具调用场景还需要单独累积工具参数。
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["MAXAPI_KEY"],
+                base_url="https://api.maxapi.ai/v1", max_retries=0)
+stream = client.chat.completions.create(
+    model=os.environ["MAXAPI_MODEL"], stream=True,
+    messages=[{"role": "user", "content": "Describe sunrise in one sentence."}])
+finish = None
+for chunk in stream:
+    if not chunk.choices:
+        continue
+    choice = chunk.choices[0]
+    print(choice.delta.content or "", end="", flush=True)
+    finish = choice.finish_reason or finish
+if not finish:
+    raise RuntimeError("Stream ended without a finish reason")
+print("\nFinish:", finish)
+```
+
+## 按协议判断结束
+
+- [Chat Completions](/cn/api/chat) 读取 `delta.content`。末尾可能单独返回用量，`choices` 为空。原始 SSE 通常以 `[DONE]` 结束。
+- [Responses](/cn/api/responses) 处理 `response.output_text.delta`，监听 `response.completed`、`response.failed` 和 `response.incomplete`。
+- [Claude](/cn/api/messages) 读取 `content_block_delta` 中的文本，等待 `message_stop`。
+- [Gemini](/cn/api/gemini-stream) 使用 `:streamGenerateContent?alt=sse`，检查候选项的 `finishReason`。
+
+中断时标记回答未完成。保留已有片段供用户查看，重试时单独显示新的回答。

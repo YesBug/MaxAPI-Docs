@@ -1,0 +1,36 @@
+---
+title: "图像理解"
+description: "用支持视觉输入的对话模型读取图片内容。"
+---
+
+在模型详情确认支持图片输入和文本输出。将示例链接替换为允许服务访问的图片地址，再替换模型 ID。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/chat/completions" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_VISION_MODEL",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Describe the foreground in one sentence."
+        },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "https://example.com/boat.jpg"
+          }
+        }
+      ]
+    }
+  ]
+}'
+```
+
+从 `choices[0].message.content` 读取文字。若图片不可读，检查链接是否过期、需要登录或返回了网页。私有素材应先确认处理权限，避免把长期有效的访问凭据嵌入 URL。
+
+要根据描述生成新图，请改用[图像生成](/cn/guides/image)。需要反推出 Midjourney 提示词时，可用[图片反推](/cn/api/describe)。

@@ -3,9 +3,8 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
-
 from reference import MODELS, ROOT
+from catalog import directory as render_catalog, public
 
 def check(condition, message):
     if not condition:
@@ -53,15 +52,17 @@ for lang in languages:
     print(f"{code}: {len(pages)} pages, {len(spec['paths'])} endpoints")
 
 if "--live" in sys.argv:
-    def public(resource):
-        output = subprocess.check_output(["curl", "-fsSL", "--max-time", "20", "https://maxapi.ai/api/" + resource])
-        return json.loads(output)
     info = public("status")["data"]
     catalog = public("pricing")
     check(any(item.get("is_default") and item["url"] == spec["servers"][0]["url"] for item in info["api_info"]), "Default API host changed")
     check(info["version"].lstrip("v") == spec["info"]["version"], "Review the new gateway version")
     models = {m["model_name"] for m in catalog["data"]}
-    check(models == set(MODELS), f"Catalog changed: added {models-set(MODELS)}, missing {set(MODELS)-models}")
+    check("gpt-4o" in models and "midjourney-imagine" in models, "Review quickstart examples")
     for name, ep in catalog["supported_endpoint"].items():
         check(ep["method"].lower() in spec["paths"].get(ep["path"], {}), f"Review endpoint {name}")
+    for lang in languages:
+        code = lang["language"]
+        snapshot = (ROOT / code / "guides/availability.mdx").read_text()
+        stamp = re.search(r"\d{4}-\d{2}-\d{2}", snapshot).group()
+        check(render_catalog(catalog, code, stamp) == snapshot, "Catalog changed. Review and run python3 scripts/catalog.py")
     print(f"{info['version']}: {len(models)} public models, host and endpoints match")

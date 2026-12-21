@@ -1,0 +1,35 @@
+---
+title: "账户查询接口"
+description: "使用个人访问令牌读取控制台数据。"
+---
+
+基础地址为 `https://maxapi.ai`。请求头使用 `Authorization: Bearer` 和 `MAXAPI_PAT`。以下为常用只读路径。
+
+| 请求 | 所需权限 |
+| --- | --- |
+| `GET /api/user/self` | `profile:read` |
+| `GET /api/user/self/groups` | `profile:read` |
+| `GET /api/user/models` | `profile:read` |
+| `GET /api/token/` | `api_key:read` |
+| `GET /api/token/search` | `api_key:read` |
+| `GET /api/token/auto-groups` | `api_key:read` |
+| `GET /api/log/self` | `usage:read` |
+| `GET /api/log/self/stat` | `usage:read` |
+| `GET /api/mj/self` | `usage:read` |
+| `GET /api/task/self` | `usage:read` |
+| `GET /api/user/topup/self` | `wallet:read` |
+| `GET /api/subscription/self` | `wallet:read` |
+
+## 按模型查询个人用量
+
+将模型名换为实际值。`p` 从 1 开始，`page_size` 是每页条数。可增加 `request_id`、`token_name`、`start_timestamp` 和 `end_timestamp`，时间使用 Unix 秒。
+
+```bash
+curl -sS -G https://maxapi.ai/api/log/self \
+  -H "Authorization: Bearer $MAXAPI_PAT" \
+  --data-urlencode 'model_name=midjourney-imagine' \
+  --data-urlencode 'p=1' \
+  --data-urlencode 'page_size=10'
+```
+
+检查 `success` 后读取 `data.items` 和 `data.total`。翻页时固定时间范围，避免新记录改变分页。`/api/token/` 同样返回分页记录，密钥内容经过脱敏。

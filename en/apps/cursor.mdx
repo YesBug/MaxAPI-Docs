@@ -1,0 +1,20 @@
+---
+title: "Cursor"
+description: "Use an enabled model and a dedicated MaxAPI key."
+---
+
+## Configure the connection
+
+[Verify the model protocol](/en/guides/text) first. Follow these steps if your client version supports custom endpoints.
+
+Open Models in Cursor settings. Find the OpenAI API key and base URL override.
+
+- **Override OpenAI Base URL** — `https://api.maxapi.ai/v1`
+- **API Key** — a dedicated model key
+- **Model** — the exact ID available to the key
+
+## Verify and troubleshoot
+
+Select the model manually and try normal chat. A verifier may use a different model. Check its access. Autocomplete and some agent features may use client-hosted services.
+
+Check the model and consumption in [logs](https://maxapi.ai/usage-logs/common). For a 404, check the final URL for a missing or duplicate `/v1`.

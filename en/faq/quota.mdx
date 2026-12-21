@@ -1,0 +1,16 @@
+---
+title: "Balance and top-ups"
+description: "Distinguish wallet funds, subscription allowances and key caps."
+---
+
+## Insufficient quota despite a positive balance
+
+Check [key quota](/en/guides/logs) and expiration. Verify [subscription](https://maxapi.ai/subscriptions) coverage and whether the [wallet](https://maxapi.ai/wallet) can cover the initial reservation. Long context, large batches and high resolution may increase it.
+
+## A top-up is missing
+
+Verify the account and [order status](https://maxapi.ai/wallet/history). For a completed payment without credit, record the order number, amount, currency and time for support. Avoid duplicate payments and never share card details or verification codes.
+
+## The usage endpoint shows zero
+
+When `unlimited_quota` is true, `total_available` alone cannot show the wallet balance. If `user_quota` is absent, review the key's account quota permission or open the wallet.

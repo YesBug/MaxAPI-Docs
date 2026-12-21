@@ -1,0 +1,29 @@
+---
+title: "Audio and speech"
+description: "Transcribe a recording or turn text into audio."
+---
+
+## Transcribe a recording
+
+Check access to a [transcription](/en/api/transcriptions) model. Place `sample.mp3` in your working directory. Read `text` in the default JSON response. For [audio translation](/en/api/translations), use `/v1/audio/translations` and a translation model.
+
+```bash
+curl -sS https://api.maxapi.ai/v1/audio/transcriptions \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -F 'model=YOUR_TRANSCRIPTION_MODEL' \
+  -F 'file=@sample.mp3'
+```
+
+## Generate speech
+
+Replace the model and voice placeholders. [Speech generation](/en/api/speech) returns audio bytes on success. This example saves `ready.mp3`.
+
+```bash
+curl -fsS https://api.maxapi.ai/v1/audio/speech \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"YOUR_SPEECH_MODEL","voice":"YOUR_VOICE","input":"Ready.","response_format":"mp3"}' \
+  -o ready.mp3
+```
+
+If playback fails, inspect the HTTP status and `Content-Type` to rule out a JSON error saved as audio.

@@ -1,0 +1,29 @@
+---
+title: "音频转写与语音合成"
+description: "将录音转成文本，或把一段文字生成音频。"
+---
+
+## 转写录音
+
+确认[转写](/cn/api/transcriptions)模型已开放，并在当前目录放置 `sample.mp3`。默认 JSON 响应读取 `text`。若需要[音频翻译](/cn/api/translations)，改用 `/v1/audio/translations` 和支持翻译的模型。
+
+```bash
+curl -sS https://api.maxapi.ai/v1/audio/transcriptions \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -F 'model=YOUR_TRANSCRIPTION_MODEL' \
+  -F 'file=@sample.mp3'
+```
+
+## 合成语音
+
+将模型和音色替换为可用值。[语音合成](/cn/api/speech)成功后返回音频字节。示例将结果写入 `ready.mp3`。
+
+```bash
+curl -fsS https://api.maxapi.ai/v1/audio/speech \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"YOUR_SPEECH_MODEL","voice":"YOUR_VOICE","input":"Ready.","response_format":"mp3"}' \
+  -o ready.mp3
+```
+
+若无法播放，检查 HTTP 状态和 `Content-Type`，确认客户端没有把错误 JSON 保存成音频。

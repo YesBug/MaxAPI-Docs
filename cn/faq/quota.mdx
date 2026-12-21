@@ -1,0 +1,16 @@
+---
+title: "余额与充值"
+description: "区分钱包余额、订阅额度与密钥上限。"
+---
+
+## 余额充足却提示额度不足
+
+先看[密钥剩余额度](/cn/guides/logs)和有效期。再查[订阅](https://maxapi.ai/subscriptions)是否覆盖目标模型，最后核对[钱包](https://maxapi.ai/wallet)能否承担本次预扣。长上下文、大批量和高分辨率任务可能需要更高的预扣额度。
+
+## 充值后余额没有变化
+
+核对登录账户和[订单状态](https://maxapi.ai/wallet/history)。确认已支付但未入账时，记录订单号、金额、币种和支付时间，再通过站内支持渠道查询。请勿重复付款或分享银行卡、验证码等信息。
+
+## 查询接口返回 0
+
+`unlimited_quota` 为 true 时，单独的 `total_available` 无法代表账户余额。`user_quota` 缺失时检查密钥是否允许查询用户额度，也可直接登录钱包。

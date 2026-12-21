@@ -1,0 +1,16 @@
+---
+title: "Account tiers and access"
+description: "Understand tiers, provider eligibility and key limits."
+---
+
+## Inspect your tier
+
+Open [tier limits](https://maxapi.ai/limits). If a next tier appears, review progress for account age, total usage and total credited funds. Manually assigned tiers may have no automatic upgrade progress.
+
+## Why two keys on the same account can differ
+
+1. Your account tier can determine eligible providers and limits, depending on site settings.
+2. Each key can use [smart or fixed routing](/en/guides/provider). A fixed provider may lack a model.
+3. If model restrictions are enabled, the key must allow the requested model. Funds, key budget, IP and expiration are checked separately.
+
+If drawing works but upscaling fails, check key access to `midjourney-upscale` and the parent task's `upscale` action. Adding funds cannot grant model access.

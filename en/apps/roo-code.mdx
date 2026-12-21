@@ -1,0 +1,20 @@
+---
+title: "Roo Code"
+description: "Use an enabled model and a dedicated MaxAPI key."
+---
+
+## Configure the connection
+
+[Verify the model protocol](/en/guides/text) first. Follow these steps if your client version supports custom endpoints.
+
+For existing Roo Code installations, create a separate OpenAI Compatible provider profile.
+
+- **Base URL** — `https://api.maxapi.ai/v1`
+- **API Key** — a dedicated model key
+- **Model** — the exact ID available to the key
+
+## Verify and troubleshoot
+
+Activate the profile and test a read-only question. For tool errors, check native tool support and the provider assigned to each mode.
+
+Check the model and consumption in [logs](https://maxapi.ai/usage-logs/common). For a 404, check the final URL for a missing or duplicate `/v1`.

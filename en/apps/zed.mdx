@@ -1,0 +1,31 @@
+---
+title: "Zed"
+description: "Add an OpenAI-compatible editor endpoint."
+---
+
+Set `MAXAPI_KEY` using the [quickstart](/en/guides/quickstart). Replace `YOUR_MODEL_ID` with an authorized model supporting the required protocol.
+
+Merge the fragment into Zed user settings. Replace the sample `max_tokens` with the model's context capacity.
+
+```json
+{
+  "language_models": {
+    "openai_compatible": {
+      "maxapi": {
+        "api_url": "https://api.maxapi.ai/v1",
+        "available_models": [
+          {
+            "name": "YOUR_MODEL_ID",
+            "display_name": "MaxAPI",
+            "max_tokens": 8192
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+Enter your key for maxapi in provider settings, then select the model in the Agent panel. Enable tools or images only if supported.
+
+[Client configuration reference](https://zed.dev/docs/ai/use-api-access)

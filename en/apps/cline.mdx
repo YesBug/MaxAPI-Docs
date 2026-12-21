@@ -1,0 +1,20 @@
+---
+title: "Cline"
+description: "Use an enabled model and a dedicated MaxAPI key."
+---
+
+## Configure the connection
+
+[Verify the model protocol](/en/guides/text) first. Follow these steps if your client version supports custom endpoints.
+
+Select OpenAI Compatible in [Cline](https://docs.cline.bot/provider-config/openai-compatible) API settings.
+
+- **Base URL** — `https://api.maxapi.ai/v1`
+- **API Key** — a dedicated model key
+- **Model** — the exact ID available to the key
+
+## Verify and troubleshoot
+
+Start in Plan mode and request a project summary. If Plan and Act use separate configurations, check both models and endpoints. Review tool permissions before execution.
+
+Check the model and consumption in [logs](https://maxapi.ai/usage-logs/common). For a 404, check the final URL for a missing or duplicate `/v1`.

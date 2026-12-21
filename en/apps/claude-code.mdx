@@ -1,0 +1,18 @@
+---
+title: "Claude Code"
+description: "Connect through the Messages protocol."
+---
+
+Set `MAXAPI_KEY` using the [quickstart](/en/guides/quickstart). Replace `YOUR_MODEL_ID` with an authorized model supporting the required protocol.
+
+Check [Claude Messages](/en/api/messages). Use a fresh terminal without conflicting authentication overrides.
+
+```bash
+export ANTHROPIC_BASE_URL="https://api.maxapi.ai"
+export ANTHROPIC_API_KEY="$MAXAPI_KEY"
+claude --model YOUR_MODEL_ID
+```
+
+The client appends `/v1/messages`. If tools fail after a successful chat, check tool support and any auxiliary model IDs the client requests.
+
+[Client configuration reference](https://code.claude.com/docs/en/llm-gateway)

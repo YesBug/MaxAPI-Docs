@@ -1,6 +1,6 @@
 ---
-title: "Python 与 Node.js"
-description: "完成一次统一任务调用，并将现有客户端接入兼容协议。"
+title: "绘图轮询示例"
+description: "使用 Python 或 Node.js 提交绘图任务，自动等待结果。"
 icon: "terminal"
 ---
 
@@ -79,32 +79,3 @@ for (let attempt = 0; attempt <= 60; attempt++) {
 </CodeGroup>
 
 示例每 5 秒查询一次，最多查询 60 次。首次打印的 ID 可用于[继续查询](/cn/api/task)。网络异常时请保留 ID，避免整段重跑。
-
-## 接入其他协议
-
-<Note>以下为网关兼容路径，实际能力由分组和模型决定。只有[模型列表](/cn/api/models)中出现对应模型且支持该协议时才可调用。Midjourney 模型请使用任务接口。</Note>
-
-| 协议 | 路径 | 鉴权 |
-| --- | --- | --- |
-| OpenAI Chat / Responses | `/v1/chat/completions`、`/v1/responses` | Bearer |
-| 向量嵌入 | `/v1/embeddings` | Bearer |
-| Anthropic Messages | `/v1/messages` | `x-api-key`，另传 `anthropic-version` |
-| Gemini | `/v1beta/models/{model}:generateContent` | `x-goog-api-key` |
-
-OpenAI SDK 的 `base_url` 或 `baseURL` 为 `https://api.maxapi.ai/v1`。直接使用 HTTP 时传完整路径。将 `YOUR_CHAT_MODEL` 替换为有权限的对话模型。
-
-```bash
-curl -sS "https://api.maxapi.ai/v1/chat/completions" \
-  -H "Authorization: Bearer $MAXAPI_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-  "model": "YOUR_CHAT_MODEL",
-  "messages": [
-    {
-      "role": "user",
-      "content": "Hello"
-    }
-  ],
-  "stream": false
-}'
-```

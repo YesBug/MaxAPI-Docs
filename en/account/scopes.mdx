@@ -1,0 +1,17 @@
+---
+title: "Permission scopes"
+description: "Grant the minimum scopes for the job."
+---
+
+## Common read scopes
+
+- `profile:read` covers your profile, eligible groups and account models.
+- `usage:read` covers personal usage, statistics, drawings and tasks.
+- `api_key:read` covers the key list and masked details.
+- `wallet:read` covers top-ups and subscriptions.
+
+For a script reconciling charges and top-ups, select `usage:read` and `wallet:read`. Separate tokens simplify auditing and revocation.
+
+## Troubleshoot access
+
+For 401, check the full token, expiry and revocation. For 403, verify the scope, account role and token eligibility. Complete session-only actions such as invoicing in the console.

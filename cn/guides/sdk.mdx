@@ -1,0 +1,62 @@
+---
+title: "SDK 与多轮对话"
+description: "用 Python 或 Node.js 保留前一轮回答，发起追问。"
+---
+
+使用支持 Chat Completions 的模型。按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`，将下面的模型名替换为真实 ID。每个示例会提交两次请求。
+
+```bash
+export MAXAPI_MODEL='YOUR_CHAT_MODEL'
+```
+
+<Tabs>
+<Tab title="Python">
+运行 `python3 -m pip install -U openai`，将下面的代码保存为 `chat.py` 后运行 `python3 chat.py`。
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["MAXAPI_KEY"],
+                base_url="https://api.maxapi.ai/v1", max_retries=0)
+history = []
+for question in ["Name a planet with rings.", "Name one of its moons."]:
+    history.append({"role": "user", "content": question})
+    response = client.chat.completions.create(
+        model=os.environ["MAXAPI_MODEL"], messages=history)
+    message = response.choices[0].message
+    if not message.content:
+        raise ValueError("No text in the response")
+    print(message.content)
+    history.append({"role": "assistant", "content": message.content})
+```
+
+</Tab>
+<Tab title="Node.js">
+运行 `npm install openai`，将代码保存为 `chat.mjs` 后运行 `node chat.mjs`。
+
+```javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.MAXAPI_KEY,
+  baseURL: "https://api.maxapi.ai/v1",
+  maxRetries: 0
+});
+const messages = [];
+for (const content of ["Name a planet with rings.", "Name one of its moons."]) {
+  messages.push({ role: "user", content });
+  const res = await client.chat.completions.create({
+    model: process.env.MAXAPI_MODEL, messages
+  });
+  const reply = res.choices[0].message.content;
+  if (!reply) throw new Error("No text in the response");
+  console.log(reply);
+  messages.push({ role: "assistant", content: reply });
+}
+```
+
+</Tab>
+</Tabs>
+
+第二次请求同时携带首个问题、模型回答和追问，因此模型知道「它」指的是哪颗行星。按会话隔离历史，接近上下文上限时压缩较早轮次，并为本轮输出保留空间。

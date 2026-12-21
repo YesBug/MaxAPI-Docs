@@ -1,0 +1,31 @@
+---
+title: "Zed"
+description: "为编辑器添加 OpenAI 兼容端点。"
+---
+
+按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`。确认模型权限后，将 `YOUR_MODEL_ID` 换成密钥可用且支持所需协议的模型。
+
+将下方片段合并进 Zed 用户设置。`max_tokens` 为示例上下文长度，请改成模型实际支持的值。
+
+```json
+{
+  "language_models": {
+    "openai_compatible": {
+      "maxapi": {
+        "api_url": "https://api.maxapi.ai/v1",
+        "available_models": [
+          {
+            "name": "YOUR_MODEL_ID",
+            "display_name": "MaxAPI",
+            "max_tokens": 8192
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+在模型供应商设置中为 maxapi 输入密钥，再从 Agent 面板选择该模型。仅在模型支持时启用工具或图像能力。
+
+[查看客户端配置说明](https://zed.dev/docs/ai/use-api-access)

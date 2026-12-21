@@ -1,0 +1,20 @@
+---
+title: "Roo Code"
+description: "使用 MaxAPI 密钥与已开放的兼容模型。"
+---
+
+## 设置连接
+
+先[核对模型协议](/cn/guides/text)。在当前版本支持自定义端点时，按以下方式配置。
+
+已有 Roo Code 的用户可在供应商配置中创建独立的 OpenAI Compatible 配置。
+
+- **Base URL** 填 `https://api.maxapi.ai/v1`。
+- **API Key** 填单独创建的模型密钥。
+- **模型** 填当前密钥可用的完整模型 ID。
+
+## 测试与排错
+
+切换到该配置，用只读问题测试。若出现工具参数错误，检查模型原生工具支持，再检查每个模式绑定的供应商配置。
+
+测试后到[使用日志](https://maxapi.ai/usage-logs/common)核对模型和用量。若返回 404，检查最终 URL 是否遗漏或重复 `/v1`。

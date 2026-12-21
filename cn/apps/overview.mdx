@@ -1,0 +1,22 @@
+---
+title: "客户端配置速查"
+description: "确认协议、基础地址和模型 ID，再选择应用。"
+icon: "plug"
+---
+
+<Note>使用应用前请确认模型已开放所需协议。先确认[密钥权限](/cn/api/models)，再把教程中的 `YOUR_MODEL_ID` 换成完整的模型 ID。</Note>
+
+## 按客户端选择地址
+
+- [OpenClaw](/cn/apps/openclaw)、[Cline](/cn/apps/cline) 等 OpenAI 兼容客户端填 `https://api.maxapi.ai/v1`。
+- [Codex](/cn/apps/codex) 使用同一基础地址，但需要 Responses 协议。
+- [Claude Code](/cn/apps/claude-code) 和 [Gemini CLI](/cn/apps/gemini-cli) 填 `https://api.maxapi.ai`，由客户端拼接各自路径。
+- [沉浸式翻译](/cn/apps/immersive-translate) 若要求完整对话 URL，填写 `https://api.maxapi.ai/v1/chat/completions`。
+
+## 验证连接
+
+1. 为应用单独[创建受限密钥](/cn/guides/keys)，保存在受信任的客户端。不要填入个人访问令牌。
+2. 先按[语言模型示例](/cn/guides/text)验证协议，再让应用只回答 `ready`。
+3. 在[使用日志](https://maxapi.ai/usage-logs/common)核对模型。若基础对话可用，但智能体报错，分别检查工具、视觉、流式和长上下文支持。
+
+客户端版本可能改变字段名称或限制第三方端点。配置覆盖地址前先记录原值，避免影响其他项目。

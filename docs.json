@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "MaxAPI",
-  "description": "MaxAPI 开发者文档 · API reference and guides for image, video and asynchronous tasks.",
+  "description": "MaxAPI 开发者文档 · 使用统一 AI 网关接入语言、图像、视频与音频模型。",
   "colors": {
     "primary": "#2867EF",
     "light": "#79ABFF",
@@ -44,32 +44,66 @@
         },
         "tabs": [
           {
-            "tab": "接入指南",
+            "tab": "用户指南",
             "icon": "book-open",
             "groups": [
               {
                 "group": "开始使用",
                 "pages": [
                   "cn/guides/quickstart",
+                  "cn/guides/introduction",
+                  "cn/guides/account",
                   "cn/guides/keys",
-                  "cn/guides/models"
+                  "cn/guides/playground"
                 ]
               },
               {
-                "group": "Midjourney 工作流",
+                "group": "模型与计费",
                 "pages": [
-                  "cn/guides/images",
-                  "cn/guides/actions",
-                  "cn/guides/video",
+                  "cn/guides/availability",
+                  "cn/guides/level-group",
+                  "cn/guides/provider",
+                  "cn/guides/pricing",
+                  "cn/guides/models-pricing",
+                  "cn/guides/rate-limits",
+                  "cn/guides/cache"
+                ]
+              },
+              {
+                "group": "语言模型",
+                "pages": [
+                  "cn/guides/text",
+                  "cn/guides/sdk",
+                  "cn/guides/streaming",
+                  "cn/guides/tools",
+                  "cn/guides/vision",
+                  "cn/guides/retrieval"
+                ]
+              },
+              {
+                "group": "图像、音频与任务",
+                "pages": [
+                  "cn/guides/image",
+                  "cn/guides/audio",
                   "cn/guides/tasks"
                 ]
               },
               {
-                "group": "集成与运维",
+                "group": "Midjourney 专区",
                 "pages": [
-                  "cn/guides/clients",
+                  "cn/guides/midjourney-quickstart",
+                  "cn/guides/models",
+                  "cn/guides/images",
+                  "cn/guides/actions",
+                  "cn/guides/video",
+                  "cn/guides/clients"
+                ]
+              },
+              {
+                "group": "用量与账单",
+                "pages": [
                   "cn/guides/billing",
-                  "cn/guides/errors"
+                  "cn/guides/logs"
                 ]
               }
             ]
@@ -79,30 +113,131 @@
             "icon": "code",
             "groups": [
               {
-                "group": "网关",
+                "group": "模型与额度",
                 "pages": [
                   "cn/api/models",
+                  "cn/api/pricing",
+                  "cn/api/quota"
+                ]
+              },
+              {
+                "group": "语言模型",
+                "pages": [
+                  "cn/api/chat",
+                  "cn/api/responses",
+                  "cn/api/messages",
+                  "cn/api/gemini",
+                  "cn/api/gemini-stream"
+                ]
+              },
+              {
+                "group": "向量与检索",
+                "pages": [
+                  "cn/api/embeddings",
+                  "cn/api/rerank"
+                ]
+              },
+              {
+                "group": "图像与音频",
+                "pages": [
+                  "cn/api/image-create",
+                  "cn/api/image-edit",
+                  "cn/api/speech",
+                  "cn/api/transcriptions",
+                  "cn/api/translations"
+                ]
+              },
+              {
+                "group": "统一任务",
+                "pages": [
                   "cn/api/submit",
                   "cn/api/task"
                 ]
               },
               {
-                "group": "Midjourney 绘图",
+                "group": "Midjourney",
                 "pages": [
                   "cn/api/imagine",
                   "cn/api/upload",
                   "cn/api/blend",
                   "cn/api/describe",
                   "cn/api/shorten",
-                  "cn/api/edit"
-                ]
-              },
-              {
-                "group": "视频与任务",
-                "pages": [
+                  "cn/api/edit",
                   "cn/api/video",
                   "cn/api/action",
                   "cn/api/result"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "账户管理 API",
+            "icon": "key",
+            "groups": [
+              {
+                "group": "个人访问令牌",
+                "pages": [
+                  "cn/account/introduction",
+                  "cn/account/scopes",
+                  "cn/account/api-reference"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "应用接入",
+            "icon": "plug",
+            "groups": [
+              {
+                "group": "智能体与命令行",
+                "pages": [
+                  "cn/apps/overview",
+                  "cn/apps/openclaw",
+                  "cn/apps/codex",
+                  "cn/apps/claude-code",
+                  "cn/apps/gemini-cli",
+                  "cn/apps/aider"
+                ]
+              },
+              {
+                "group": "代码编辑器",
+                "pages": [
+                  "cn/apps/cursor",
+                  "cn/apps/cline",
+                  "cn/apps/roo-code",
+                  "cn/apps/continue",
+                  "cn/apps/zed"
+                ]
+              },
+              {
+                "group": "聊天与翻译",
+                "pages": [
+                  "cn/apps/chatbox",
+                  "cn/apps/lobechat",
+                  "cn/apps/immersive-translate",
+                  "cn/apps/goamz"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "常见问题",
+            "icon": "circle-question",
+            "groups": [
+              {
+                "group": "错误排查",
+                "pages": [
+                  "cn/guides/errors"
+                ]
+              },
+              {
+                "group": "使用帮助",
+                "pages": [
+                  "cn/faq/models",
+                  "cn/faq/quota",
+                  "cn/faq/authentication",
+                  "cn/faq/invoice",
+                  "cn/faq/tips"
                 ]
               }
             ]
@@ -131,32 +266,66 @@
         },
         "tabs": [
           {
-            "tab": "Guides",
+            "tab": "User guide",
             "icon": "book-open",
             "groups": [
               {
                 "group": "Get started",
                 "pages": [
                   "en/guides/quickstart",
+                  "en/guides/introduction",
+                  "en/guides/account",
                   "en/guides/keys",
-                  "en/guides/models"
+                  "en/guides/playground"
                 ]
               },
               {
-                "group": "Midjourney workflows",
+                "group": "Models and pricing",
                 "pages": [
-                  "en/guides/images",
-                  "en/guides/actions",
-                  "en/guides/video",
+                  "en/guides/availability",
+                  "en/guides/level-group",
+                  "en/guides/provider",
+                  "en/guides/pricing",
+                  "en/guides/models-pricing",
+                  "en/guides/rate-limits",
+                  "en/guides/cache"
+                ]
+              },
+              {
+                "group": "Language models",
+                "pages": [
+                  "en/guides/text",
+                  "en/guides/sdk",
+                  "en/guides/streaming",
+                  "en/guides/tools",
+                  "en/guides/vision",
+                  "en/guides/retrieval"
+                ]
+              },
+              {
+                "group": "Image, audio and tasks",
+                "pages": [
+                  "en/guides/image",
+                  "en/guides/audio",
                   "en/guides/tasks"
                 ]
               },
               {
-                "group": "Integration",
+                "group": "Midjourney",
                 "pages": [
-                  "en/guides/clients",
+                  "en/guides/midjourney-quickstart",
+                  "en/guides/models",
+                  "en/guides/images",
+                  "en/guides/actions",
+                  "en/guides/video",
+                  "en/guides/clients"
+                ]
+              },
+              {
+                "group": "Usage and billing",
+                "pages": [
                   "en/guides/billing",
-                  "en/guides/errors"
+                  "en/guides/logs"
                 ]
               }
             ]
@@ -166,30 +335,131 @@
             "icon": "code",
             "groups": [
               {
-                "group": "Gateway",
+                "group": "Models and quota",
                 "pages": [
                   "en/api/models",
+                  "en/api/pricing",
+                  "en/api/quota"
+                ]
+              },
+              {
+                "group": "Language models",
+                "pages": [
+                  "en/api/chat",
+                  "en/api/responses",
+                  "en/api/messages",
+                  "en/api/gemini",
+                  "en/api/gemini-stream"
+                ]
+              },
+              {
+                "group": "Retrieval",
+                "pages": [
+                  "en/api/embeddings",
+                  "en/api/rerank"
+                ]
+              },
+              {
+                "group": "Images and audio",
+                "pages": [
+                  "en/api/image-create",
+                  "en/api/image-edit",
+                  "en/api/speech",
+                  "en/api/transcriptions",
+                  "en/api/translations"
+                ]
+              },
+              {
+                "group": "Unified tasks",
+                "pages": [
                   "en/api/submit",
                   "en/api/task"
                 ]
               },
               {
-                "group": "Midjourney images",
+                "group": "Midjourney",
                 "pages": [
                   "en/api/imagine",
                   "en/api/upload",
                   "en/api/blend",
                   "en/api/describe",
                   "en/api/shorten",
-                  "en/api/edit"
-                ]
-              },
-              {
-                "group": "Video and tasks",
-                "pages": [
+                  "en/api/edit",
                   "en/api/video",
                   "en/api/action",
                   "en/api/result"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Account API",
+            "icon": "key",
+            "groups": [
+              {
+                "group": "Personal access tokens",
+                "pages": [
+                  "en/account/introduction",
+                  "en/account/scopes",
+                  "en/account/api-reference"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Integrations",
+            "icon": "plug",
+            "groups": [
+              {
+                "group": "Agents and CLI",
+                "pages": [
+                  "en/apps/overview",
+                  "en/apps/openclaw",
+                  "en/apps/codex",
+                  "en/apps/claude-code",
+                  "en/apps/gemini-cli",
+                  "en/apps/aider"
+                ]
+              },
+              {
+                "group": "Editors",
+                "pages": [
+                  "en/apps/cursor",
+                  "en/apps/cline",
+                  "en/apps/roo-code",
+                  "en/apps/continue",
+                  "en/apps/zed"
+                ]
+              },
+              {
+                "group": "Chat and translation",
+                "pages": [
+                  "en/apps/chatbox",
+                  "en/apps/lobechat",
+                  "en/apps/immersive-translate",
+                  "en/apps/goamz"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "FAQ",
+            "icon": "circle-question",
+            "groups": [
+              {
+                "group": "Troubleshooting",
+                "pages": [
+                  "en/guides/errors"
+                ]
+              },
+              {
+                "group": "Help",
+                "pages": [
+                  "en/faq/models",
+                  "en/faq/quota",
+                  "en/faq/authentication",
+                  "en/faq/invoice",
+                  "en/faq/tips"
                 ]
               }
             ]

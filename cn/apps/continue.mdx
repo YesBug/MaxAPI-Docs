@@ -1,0 +1,23 @@
+---
+title: "Continue"
+description: "配置本地 YAML 模型列表。"
+---
+
+按[快速开始](/cn/guides/quickstart)设置 `MAXAPI_KEY`。确认模型权限后，将 `YOUR_MODEL_ID` 换成密钥可用且支持所需协议的模型。
+
+在 Continue 的本地配置中合并下方 `models` 条目。将密钥放入 Continue 的本地密钥配置。
+
+```yaml
+models:
+  - name: MaxAPI
+    provider: openai
+    model: YOUR_MODEL_ID
+    apiBase: https://api.maxapi.ai/v1
+    apiKey: ${{ secrets.MAXAPI_KEY }}
+    roles:
+      - chat
+```
+
+重新加载配置，在聊天模型下拉框选择 MaxAPI。自动补全需要另外核对模型与角色。
+
+[查看客户端配置说明](https://docs.continue.dev/customize/model-providers/top-level/openai)

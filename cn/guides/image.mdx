@@ -1,0 +1,34 @@
+---
+title: "图像生成与编辑"
+description: "按模型协议选择兼容图像接口或 Midjourney 工作流。"
+---
+
+<Note>当前可用的 Midjourney 模型请直接查看[绘图入门](/cn/guides/midjourney-quickstart)。以下示例用于已开放对应协议的图像模型。</Note>
+
+## 根据提示词生成
+
+从模型广场复制支持 [Images Generations](/cn/api/image-create) 的模型 ID。先发送最小请求，再按模型能力增加 `size`、`quality` 和 `n`。
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/images/generations" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "model": "YOUR_IMAGE_MODEL",
+  "prompt": "A folded blue paper boat drifting on a lake at sunrise"
+}'
+```
+
+## 编辑本地文件
+
+准备 `boat.png`。使用 [Images Edits](/cn/api/image-edit) 上传表单，让 cURL 自动设置 multipart 边界。
+
+```bash
+curl -sS https://api.maxapi.ai/v1/images/edits \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -F 'model=YOUR_IMAGE_MODEL' \
+  -F 'image=@boat.png' \
+  -F 'prompt=Turn the sky into a starry night'
+```
+
+成功时查看 `data[]`。有 `url` 时及时下载，有 `b64_json` 时先将 Base64 解码成字节，再按实际格式保存。

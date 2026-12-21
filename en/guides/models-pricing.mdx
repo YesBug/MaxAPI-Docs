@@ -1,0 +1,24 @@
+---
+title: "Models and pricing API"
+description: "Build a public catalog and verify access with your key."
+---
+
+## Fetch the catalog
+
+The [pricing API](/en/api/pricing) currently allows anonymous reads. This jq command prints model IDs, endpoint types and provider groups.
+
+```bash
+curl -fsS https://api.maxapi.ai/api/pricing \
+  | jq '.data[] | {model_name, supported_endpoint_types, enable_groups}'
+```
+
+Look up each `supported_endpoint_types` entry in the top-level `supported_endpoint` map for the HTTP `method` and `path`. Check `billing_mode`. When `task_offers` is present, inspect each option instead of treating `model_price` as a universal price.
+
+## Check the actual key
+
+For a picker, intersect public model IDs with `data[].id` below and filter by protocol. If the key restricts models, also verify provider availability.
+
+```bash
+curl -sS "https://api.maxapi.ai/v1/models" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```

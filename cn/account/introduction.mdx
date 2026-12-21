@@ -1,0 +1,21 @@
+---
+title: "个人访问令牌"
+description: "为报表和账户脚本创建独立的控制台凭据。"
+---
+
+## 选择正确的密钥
+
+- [API 密钥](https://maxapi.ai/keys)用于模型调用、查询任务和本密钥用量。
+- [安全设置](https://maxapi.ai/security)中的**访问令牌**用于授权脚本访问控制台接口。令牌受账号权限和所选范围共同限制。
+
+## 创建只读令牌
+
+1. 在安全设置打开访问令牌，创建一个名称清晰的令牌，例如 `monthly-report`。
+2. 只选择实际需要的[权限](/cn/account/scopes)。读取个人使用日志选 `usage:read`。如需测试账户资料，再选择 `profile:read`。
+3. 设置有效期，按提示完成安全验证。将令牌保存到服务端密钥管理工具，注入变量 `MAXAPI_PAT`。不要放入聊天客户端。
+4. 用下方命令测试日志读取。任务结束后在安全设置撤销不再使用的令牌。
+
+```bash
+curl -sS 'https://maxapi.ai/api/log/self?p=1&page_size=1' \
+  -H "Authorization: Bearer $MAXAPI_PAT"
+```

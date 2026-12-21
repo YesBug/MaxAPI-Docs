@@ -1,0 +1,18 @@
+---
+title: "Rate limits"
+description: "Plan for request rate, token throughput and parallel work."
+---
+
+Search [tier limits](https://maxapi.ai/limits) by model. Multiple constraints can apply at once.
+
+- **RPM** measures requests per minute. Spread batch work across the window.
+- **TPM** measures tokens per minute. Trim context and limit output for long requests.
+- **Concurrency** counts active requests. A stream can occupy a slot until it ends.
+
+## Handle HTTP 429
+
+1. Respect `Retry-After` if present. Otherwise start with a short delay, double it with jitter and cap retries.
+2. Set a deadline for queued work. On persistent 429s reduce parallelism and check account, model and provider limits.
+3. Avoid appending a retried response to partial streamed text. Once a task ID exists, retry only the query.
+
+With two concurrent slots, the third request waits for one of the first two to finish, even if RPM remains available.

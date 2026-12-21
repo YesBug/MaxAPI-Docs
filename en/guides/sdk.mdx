@@ -1,0 +1,62 @@
+---
+title: "SDKs and conversation history"
+description: "Retain an earlier reply and ask a follow-up with Python or Node.js."
+---
+
+Use a Chat Completions model. Set `MAXAPI_KEY` in the [quickstart](/en/guides/quickstart) and replace the model ID below. Each example sends two requests.
+
+```bash
+export MAXAPI_MODEL='YOUR_CHAT_MODEL'
+```
+
+<Tabs>
+<Tab title="Python">
+Run `python3 -m pip install -U openai`. Save as `chat.py` and run `python3 chat.py`.
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["MAXAPI_KEY"],
+                base_url="https://api.maxapi.ai/v1", max_retries=0)
+history = []
+for question in ["Name a planet with rings.", "Name one of its moons."]:
+    history.append({"role": "user", "content": question})
+    response = client.chat.completions.create(
+        model=os.environ["MAXAPI_MODEL"], messages=history)
+    message = response.choices[0].message
+    if not message.content:
+        raise ValueError("No text in the response")
+    print(message.content)
+    history.append({"role": "assistant", "content": message.content})
+```
+
+</Tab>
+<Tab title="Node.js">
+Run `npm install openai`. Save as `chat.mjs` and run `node chat.mjs`.
+
+```javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.MAXAPI_KEY,
+  baseURL: "https://api.maxapi.ai/v1",
+  maxRetries: 0
+});
+const messages = [];
+for (const content of ["Name a planet with rings.", "Name one of its moons."]) {
+  messages.push({ role: "user", content });
+  const res = await client.chat.completions.create({
+    model: process.env.MAXAPI_MODEL, messages
+  });
+  const reply = res.choices[0].message.content;
+  if (!reply) throw new Error("No text in the response");
+  console.log(reply);
+  messages.push({ role: "assistant", content: reply });
+}
+```
+
+</Tab>
+</Tabs>
+
+The second request includes the question, the answer and the follow-up, so “its” refers to the planet chosen in the first turn. Keep histories isolated by session. Summarize older turns near the context limit and reserve room for output.

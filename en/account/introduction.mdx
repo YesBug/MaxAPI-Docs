@@ -1,0 +1,21 @@
+---
+title: "Personal access tokens"
+description: "Use a separate dashboard credential for reports and account scripts."
+---
+
+## Choose the right key
+
+- [API keys](https://maxapi.ai/keys) authorize inference, task queries and key usage checks.
+- **Access tokens** in [security](https://maxapi.ai/security) authorize dashboard scripts, subject to account permissions and granted scopes.
+
+## Create a read-only token
+
+1. In security, open access tokens and create a named token such as `monthly-report`.
+2. Select only the [scopes](/en/account/scopes) you need. Use `usage:read` for usage logs. Add `profile:read` only if you also need profile data.
+3. Set an expiry and complete verification. Store the token in a server-side secret manager and inject `MAXAPI_PAT`. Keep it out of chat clients.
+4. Check log access below. Revoke unneeded tokens in security.
+
+```bash
+curl -sS 'https://maxapi.ai/api/log/self?p=1&page_size=1' \
+  -H "Authorization: Bearer $MAXAPI_PAT"
+```

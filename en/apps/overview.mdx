@@ -1,0 +1,22 @@
+---
+title: "Client setup"
+description: "Match the protocol, base URL and model ID to your client."
+icon: "plug"
+---
+
+<Note>These integrations require enabled language models. Check [key access](/en/api/models), then replace `YOUR_MODEL_ID` with the complete model ID.</Note>
+
+## Choose a base URL
+
+- [OpenClaw](/en/apps/openclaw), [Cline](/en/apps/cline) and other OpenAI-compatible clients use `https://api.maxapi.ai/v1`.
+- [Codex](/en/apps/codex) uses the same base but requires the Responses protocol.
+- [Claude Code](/en/apps/claude-code) and [Gemini CLI](/en/apps/gemini-cli) append their own paths to `https://api.maxapi.ai`.
+- For a full chat URL in [Immersive Translate](/en/apps/immersive-translate), enter `https://api.maxapi.ai/v1/chat/completions`.
+
+## Verify connectivity
+
+1. [Create a limited key](/en/guides/keys) for the app. Keep it in a trusted client. Personal access tokens are for the dashboard.
+2. Check the [protocol example](/en/guides/text) first, then ask the app to reply only with `ready`.
+3. Check the model in [logs](https://maxapi.ai/usage-logs/common). If chat works but an agent fails, check tool calling, vision, streaming and context length separately.
+
+Client releases can rename fields or restrict custom endpoints. Record original values before overriding defaults shared by other projects.

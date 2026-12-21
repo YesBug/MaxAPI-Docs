@@ -1,0 +1,59 @@
+---
+title: "Midjourney quickstart"
+icon: "sailboat"
+---
+
+Follow the [quickstart](/en/guides/quickstart) to set `MAXAPI_KEY` and check access to `midjourney-imagine`.
+
+## 1. Submit a drawing
+
+This request generates a blue paper boat on a lake and incurs a model charge. Submit once, then use GET to check progress.
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/imagine" \
+  -H "Authorization: Bearer $MAXAPI_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+  "speed": "fast"
+}'
+```
+
+A queued request returns these key fields.
+
+```json
+{"task_id":"TASK_ID","action":"imagine","status":"submitted"}
+```
+
+## 2. Retrieve the image
+
+Replace `TASK_ID` below with the returned `task_id`. If submission already returned `success`, read `images` immediately.
+
+```bash
+export TASK_ID='TASK_ID'
+```
+
+```bash
+curl -sS "https://api.maxapi.ai/midjourney/task/$TASK_ID" \
+  -H "Authorization: Bearer $MAXAPI_KEY"
+```
+
+For `submitted` or `in_progress`, wait a few seconds between checks until you see `success` or `failure`. The URL in this example is illustrative.
+
+```json
+{
+  "task_id": "TASK_ID",
+  "action": "imagine",
+  "status": "success",
+  "images": ["https://example.com/boat.png"],
+  "actions": ["upscale", "variation", "video"],
+  "action_options": [{"action": "upscale", "index": 1}]
+}
+```
+
+Open `images[0]` for the first image. On failure, read `fail_reason` and see [troubleshooting](/en/guides/errors).
+
+<CardGroup cols={2}>
+  <Card title="Python and Node.js" icon="terminal" href="/en/guides/clients">Poll for results with a timeout.</Card>
+  <Card title="Animate an image" icon="film" href="/en/guides/video">Generate and extend a clip from a task ID.</Card>
+</CardGroup>

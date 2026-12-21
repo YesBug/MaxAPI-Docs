@@ -1,0 +1,26 @@
+---
+title: "认识 MaxAPI"
+description: "从模型选择到费用核对，了解网关如何处理一次请求。"
+icon: "compass"
+---
+
+MaxAPI 为不同模型提供统一的 API 地址和密钥管理。应用选择模型与协议，网关根据密钥权限和路由设置选择可用供应商。
+
+## 三个常用地址
+
+| 用途 | 应填写的地址 |
+| --- | --- |
+| 管理账号、密钥、钱包和日志 | [maxapi.ai](https://maxapi.ai/dashboard/overview) |
+| 原生 HTTP 请求、Claude 客户端 | `https://api.maxapi.ai` |
+| OpenAI 兼容 SDK 的 Base URL | `https://api.maxapi.ai/v1` |
+
+例如客户端会自动补全 `/chat/completions`，就填带 `/v1` 的地址。若它自动补全 `/v1/chat/completions`，只需填写域名。
+
+## 怎么选择接口
+
+- 已有聊天产品，先看[语言模型](/cn/guides/text)，从非流式文本开始，再接入工具和多模态输入。
+- 需要实现资料检索，用[向量和重排](/cn/guides/retrieval)筛选相关片段，再把片段发给对话模型。
+- 需要图片或视频，先看模型详情。Midjourney 使用[异步任务](/cn/guides/tasks)，兼容图像模型可使用[图像接口](/cn/guides/image)。
+- 只想在现有工具中使用模型，可直接按[应用接入](/cn/apps/overview)配置。
+
+模型按批次开放。公开目录介绍产品能力，实际可用范围取决于账户、密钥与供应商。

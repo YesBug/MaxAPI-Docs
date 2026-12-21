@@ -1,5 +1,5 @@
 ---
-title: "模型与接口选择"
+title: "Midjourney 模型对照表"
 description: "根据调用方式选择路径，避免把模型 ID 当作接口地址。"
 icon: "layer-group"
 ---
@@ -14,7 +14,7 @@ icon: "layer-group"
 | 统一管理多种任务 | [统一提交](/cn/api/submit)，传入 `model` 和 `input` | `id` → `outputs` |
 | 复用已有 MJ 客户端 | `POST /mj/submit/imagine`，沿用原生参数 | `result` → `GET /mj/task/{id}/fetch` |
 
-## Midjourney 模型对照
+## 模型 ID 与操作名
 
 | 模型 ID | 直接接口 | action |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ icon: "layer-group"
 | `midjourney-inpaint` | [`/midjourney/action`](/cn/api/action) | `inpaint` |
 | `midjourney-video-extend` | [`/midjourney/action`](/cn/api/action) | `video-extend` |
 
-<Note>以上直接接口相对于 `https://api.maxapi.ai`。配置 OpenAI 兼容 SDK 时才使用带 `/v1` 的基础地址。请先检查[协议支持](/cn/guides/clients)。</Note>
+<Note>以上直接接口相对于 `https://api.maxapi.ai`。配置 OpenAI 兼容 SDK 时才使用带 `/v1` 的基础地址。请先检查[协议支持](/cn/guides/text)。</Note>
 
 ## 迁移原生 MJ 客户端
 

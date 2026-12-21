@@ -1,0 +1,20 @@
+---
+title: "LobeChat"
+description: "Use an enabled model and a dedicated MaxAPI key."
+---
+
+## Configure the connection
+
+[Verify the model protocol](/en/guides/text) first. Follow these steps if your client version supports custom endpoints.
+
+In model service settings, add a model to an OpenAI-compatible provider that allows a custom proxy address.
+
+- **API Proxy Address** — `https://api.maxapi.ai/v1`
+- **API Key** — a dedicated model key
+- **Model** — the exact ID available to the key
+
+## Verify and troubleshoot
+
+Save and enable the model. If a self-hosted server sends requests, allow its outbound IP and check for SSE buffering at the proxy.
+
+Check the model and consumption in [logs](https://maxapi.ai/usage-logs/common). For a 404, check the final URL for a missing or duplicate `/v1`.
