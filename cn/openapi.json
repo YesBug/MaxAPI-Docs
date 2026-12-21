@@ -81,6 +81,13 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SubmitRequest"
+              },
+              "example": {
+                "model": "midjourney-imagine",
+                "input": {
+                  "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+                  "speed": "fast"
+                }
               }
             }
           }
@@ -173,6 +180,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ImagineRequest"
+              },
+              "example": {
+                "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2",
+                "speed": "fast"
               }
             }
           }
@@ -217,6 +228,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UploadRequest"
+              },
+              "example": {
+                "images": [
+                  "https://example.com/boat.png"
+                ]
               }
             }
           }
@@ -261,6 +277,13 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BlendRequest"
+              },
+              "example": {
+                "images": [
+                  "https://example.com/boat.png",
+                  "https://example.com/lake.png"
+                ],
+                "dimensions": "LANDSCAPE"
               }
             }
           }
@@ -305,6 +328,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DescribeRequest"
+              },
+              "example": {
+                "image": "https://example.com/boat.png",
+                "language": "zh"
               }
             }
           }
@@ -349,6 +376,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ShortenRequest"
+              },
+              "example": {
+                "prompt": "A blue paper boat on a still alpine lake, sunrise, cut paper --ar 3:2"
               }
             }
           }
@@ -393,6 +423,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/EditRequest"
+              },
+              "example": {
+                "image": "https://example.com/boat.png",
+                "prompt": "The same boat at blue hour, lanterns on the shore"
               }
             }
           }
@@ -488,6 +522,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ActionRequest"
+              },
+              "example": {
+                "action": "upscale",
+                "task_id": "TASK_ID",
+                "index": 1
               }
             }
           }
@@ -552,7 +591,8 @@
     "securitySchemes": {
       "Bearer": {
         "type": "http",
-        "scheme": "bearer"
+        "scheme": "bearer",
+        "description": "使用 MaxAPI 密钥，格式为 Authorization: Bearer YOUR_MAXAPI_KEY。"
       }
     },
     "schemas": {
@@ -1151,15 +1191,29 @@
               "image"
             ],
             "not": {
-              "required": [
-                "index"
+              "anyOf": [
+                {
+                  "required": [
+                    "index"
+                  ]
+                },
+                {
+                  "required": [
+                    "task_id"
+                  ]
+                }
               ]
             }
           },
           {
             "required": [
               "task_id"
-            ]
+            ],
+            "not": {
+              "required": [
+                "image"
+              ]
+            }
           }
         ]
       },
@@ -1250,15 +1304,29 @@
               "image"
             ],
             "not": {
-              "required": [
-                "index"
+              "anyOf": [
+                {
+                  "required": [
+                    "index"
+                  ]
+                },
+                {
+                  "required": [
+                    "task_id"
+                  ]
+                }
               ]
             }
           },
           {
             "required": [
               "task_id"
-            ]
+            ],
+            "not": {
+              "required": [
+                "image"
+              ]
+            }
           }
         ]
       },

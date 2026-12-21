@@ -37,7 +37,8 @@ def build(lang):
     paths, schemas = {}, {}
     spec = dict(openapi="3.0.3", info=dict(title=t("MaxAPI 开发者接口", "MaxAPI developer API"), version="0.7.0"),
                 servers=[dict(url="https://api.maxapi.ai")], security=[{"Bearer": []}], paths=paths,
-                components=dict(securitySchemes={"Bearer": dict(type="http", scheme="bearer")}, schemas=schemas))
+                components=dict(securitySchemes={"Bearer": dict(type="http", scheme="bearer",
+                    description=t("使用 MaxAPI 密钥，格式为 Authorization: Bearer YOUR_MAXAPI_KEY。", "Send your MaxAPI key as Authorization: Bearer YOUR_MAXAPI_KEY."))}, schemas=schemas))
     task_id = field("父任务成功后返回的公开 ID。", "Public ID of a successful parent task.", example="TASK_ID")
     index = field("从 1 开始，须对应实际结果。", "One-based position in the actual result.", "integer", minimum=1, maximum=24, example=1)
     image = field("可访问的图片 URL 或含前缀的 Base64 图片。请替换示例地址。", "Accessible image URL or Base64 data URI. Replace the sample URL.", example=IMAGE)
@@ -77,7 +78,8 @@ def build(lang):
             required = ["task_id", *required]
         schema = obj(fields, required, True)
         if op == "video":
-            schema["oneOf"] = [{"required": ["image"], "not": {"required": ["index"]}}, {"required": ["task_id"]}]
+            schema["oneOf"] = [{"required": ["image"], "not": {"anyOf": [{"required": ["index"]}, {"required": ["task_id"]}]}},
+                               {"required": ["task_id"], "not": {"required": ["image"]}}]
         key = op.title().replace("-", "") + "Input"
         schemas[key] = schema
         unified.append(dict(title=model, **obj(dict(model={"type": "string", "enum": [model]}, input=ref(key),
@@ -115,6 +117,18 @@ def build(lang):
     schemas["Failure"] = obj(dict(error=obj({k: {"type": "string"} for k in ["code", "message", "reason", "type"]})))
 
 
+    samples = {
+        "imagine": dict(prompt=SAMPLE, speed="fast"),
+        "upload": dict(images=[IMAGE]),
+        "blend": dict(images=images["example"], dimensions="LANDSCAPE"),
+        "describe": dict(image=IMAGE, language=t("zh", "en")),
+        "shorten": dict(prompt=SAMPLE),
+        "edit": dict(image=IMAGE, prompt="The same boat at blue hour, lanterns on the shore"),
+        "video": dict(image=IMAGE, motion="low", batch_size=1, speed="fast", resolution="480p"),
+        "action": schemas["ActionRequest"]["example"],
+        "submit": schemas["SubmitRequest"]["example"],
+    }
+
     def endpoint(slug, route, title, description, body=None, response="DirectResult"):
         method = "post" if body else "get"
         def content(which):
@@ -131,8 +145,7 @@ def build(lang):
             "default": dict(description=t("检查 HTTP 状态和错误信息。", "Check HTTP status and error details."), content=content("Failure"))})
         if body:
             request = content(body)
-            if body == "VideoRequest":
-                request["application/json"]["example"] = dict(image=IMAGE, motion="low", batch_size=1, speed="fast", resolution="480p")
+            request["application/json"]["example"] = samples[slug]
             operation["requestBody"] = dict(required=True, content=request)
         if "{id}" in route:
             operation["parameters"] = [{"name": "id", "in": "path", "required": True, "schema": ident}]
