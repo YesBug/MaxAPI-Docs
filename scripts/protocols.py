@@ -139,4 +139,3 @@ def extend(spec, path, t):
         obj(success=flag, data=array(obj(model_name=text, enable_groups=array(text), supported_endpoint_types=array(text),
             billing_mode=text, task_offers={"type": "object"}, model_price=number, model_ratio=number)),
             supported_endpoint={"type": "object"}, group_ratio={"type": "object"}), auth=None)
-

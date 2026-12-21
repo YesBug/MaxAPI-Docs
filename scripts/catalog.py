@@ -50,4 +50,3 @@ if __name__ == "__main__":
     for language in ("cn", "en"):
         target = ROOT / language / "guides/availability.mdx"
         target.write_text(directory(catalog, language, date.today().isoformat()))
-

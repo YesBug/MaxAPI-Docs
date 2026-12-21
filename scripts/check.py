@@ -24,6 +24,8 @@ for lang in languages:
     actual = {p.relative_to(ROOT).with_suffix("").as_posix() for p in base.rglob("*.mdx")}
     check(set(pages) == actual and len(pages) == len(actual), f"{code} navigation drift: {actual ^ set(pages)}")
     spec = load(f"{code}/openapi.json")
+    operations = {(method, route) for route, operations in spec["paths"].items() for method in operations}
+    documented = set()
     examples = {}
     for page in pages:
         body = (ROOT / (page + ".mdx")).read_text()
@@ -32,6 +34,8 @@ for lang in languages:
         if name.startswith("api/"):
             _, source, method, route = re.search(r"^openapi: .+$", body, re.M).group().split()
             check(source == f"/{code}/openapi.json" and method.lower() in spec["paths"][route], page)
+            check((method.lower(), route) not in documented, f"Duplicate API page: {page}")
+            documented.add((method.lower(), route))
         examples[name] = re.findall(r"```(\w+)\n(.*?)\n```", body, re.S)
         for kind, snippet in examples[name]:
             if kind == "json":
@@ -44,6 +48,7 @@ for lang in languages:
                 compile(snippet, page, "exec")
             elif kind == "javascript":
                 subprocess.run(["node", "--input-type=module", "--check"], input=snippet, text=True, check=True)
+    check(documented == operations, f"Missing API pages in {code}: {operations - documented}")
     check(previous is None or previous == examples, "Translated pages or code examples differ")
     previous = examples
     directory = (base / "guides/models.mdx").read_text()
